@@ -35,7 +35,7 @@ export const StatusPill: React.FC<StatusPillProps> = ({ status, className = '' }
 
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 rounded-full border text-[12px] font-medium leading-4 tracking-[0.2px] whitespace-nowrap shrink-0 ${colorClasses} ${className}`}
+      className={`font-ui inline-flex items-center px-3 py-1 rounded-full border text-[12px] font-medium leading-4 tracking-[0.2px] whitespace-nowrap shrink-0 ${colorClasses} ${className}`}
     >
       {status}
     </span>

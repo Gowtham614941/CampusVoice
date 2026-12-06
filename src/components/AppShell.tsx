@@ -42,7 +42,6 @@ export const AppShell: React.FC<AppShellProps> = ({
     currentPage,
     navigate,
     currentUser,
-    loginWithRole,
     logout,
     notifications,
     unreadCount,
@@ -64,6 +63,8 @@ export const AppShell: React.FC<AppShellProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  if (!currentUser) return null;
 
   const isAdminOrCoord =
     Boolean(isAdminPortal) ||
@@ -265,70 +266,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                 })}
           </nav>
 
-          {/* Right: RBAC Switcher, Theme Toggle, Notification Bell, Primary CTA & User Sign Out */}
+          {/* Right: Theme Toggle, Notification Bell, Primary CTA & User Sign Out */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0" ref={bellRef}>
-            {/* Desktop RBAC Role Switcher Pills */}
-            <div
-              className="hidden md:flex items-center border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#09070F] p-0.5 rounded-full"
-              aria-label="RBAC Role Switcher"
-            >
-              <button
-                type="button"
-                onClick={() => loginWithRole('student')}
-                className={`h-7 px-2.5 rounded-full text-[11px] font-medium transition-colors ${
-                  currentUser.role === 'Student'
-                    ? 'bg-[#7C3AED] text-white'
-                    : 'text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white'
-                }`}
-              >
-                Student
-              </button>
-              <button
-                type="button"
-                onClick={() => loginWithRole('coordinator')}
-                className={`h-7 px-2.5 rounded-full text-[11px] font-medium transition-colors ${
-                  currentUser.role === 'Department Coordinator'
-                    ? 'bg-[#7C3AED] text-white'
-                    : 'text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white'
-                }`}
-              >
-                Coordinator
-              </button>
-              <button
-                type="button"
-                onClick={() => loginWithRole('admin')}
-                className={`h-7 px-2.5 rounded-full text-[11px] font-medium transition-colors ${
-                  currentUser.role === 'College Admin'
-                    ? 'bg-[#7C3AED] text-white'
-                    : 'text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white'
-                }`}
-              >
-                Admin
-              </button>
-            </div>
-
-            {/* Mobile compact role switch pill */}
-            <button
-              type="button"
-              onClick={() =>
-                loginWithRole(
-                  currentUser.role === 'Student'
-                    ? 'admin'
-                    : currentUser.role === 'College Admin'
-                    ? 'coordinator'
-                    : 'student'
-                )
-              }
-              className="md:hidden h-8 px-2.5 border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#09070F] text-[11px] font-medium text-[#09070F] dark:text-white whitespace-nowrap"
-              title="Tap to cycle Demo Role"
-            >
-              {currentUser.role === 'Department Coordinator'
-                ? 'Coord'
-                : currentUser.role === 'College Admin'
-                ? 'Admin'
-                : 'Student'}{' '}
-              ↻
-            </button>
 
             {/* Circular Sun/Moon Theme Toggle Button */}
             <button
@@ -338,9 +277,9 @@ export const AppShell: React.FC<AppShellProps> = ({
               className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4" strokeWidth={1.5} />
+                <Sun className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
               ) : (
-                <Moon className="w-4 h-4" strokeWidth={1.5} />
+                <Moon className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
               )}
             </button>
 
@@ -457,13 +396,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             <div className="flex items-center gap-2.5 min-w-0">
               {resolvedKicker && (
                 <>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#7C3AED] dark:text-[#A78BFA] tabular-nums">
+                  <span className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#7C3AED] dark:text-[#A78BFA] tabular-nums">
                     {resolvedKicker}
                   </span>
                   <span className="text-[#E4E2EC] dark:text-[#262236]">/</span>
                 </>
               )}
-              <h1 className="text-[15px] lg:text-[16px] font-bold tracking-[-0.02em] text-[#09070F] dark:text-white truncate">
+              <h1 className="font-display text-[15px] lg:text-[16px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white truncate">
                 {resolvedTitle}
               </h1>
             </div>
@@ -488,7 +427,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               </button>
               <div className="hidden md:flex items-center gap-1.5 text-[11px]">
                 <Shield className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" strokeWidth={1.5} />
-                <span>PostgreSQL RLS Masking Active</span>
+                <span>Institutional Privacy Controls</span>
               </div>
             </div>
           </div>
@@ -496,14 +435,14 @@ export const AppShell: React.FC<AppShellProps> = ({
       </header>
 
       {/* MAIN PAGE CONTENT */}
-      <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-[1440px] w-full mx-auto">
+      <main className="flex-1 min-w-0 px-4 py-5 pb-24 lg:px-8 lg:py-8 lg:pb-10 max-w-[1440px] w-full mx-auto">
         {children}
       </main>
 
       {/* DESKTOP FOOTER */}
       <footer className="hidden lg:flex items-center justify-between px-8 py-4 border-t border-[#E4E2EC] dark:border-[#262236] text-[12px] text-[#524F63] dark:text-[#9A96AD] max-w-[1440px] w-full mx-auto">
         <span className="tabular-nums font-medium text-[#09070F] dark:text-white">
-          V0 / 2026 // CampusVoice
+          CampusVoice // Grievance &amp; Feedback Portal
         </span>
         <span>
           Role: {currentUser.role}

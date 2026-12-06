@@ -1,9 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import {
-  campusVoiceApi,
-  DEMO_USERS,
-  applyRlsIdentityMask,
-} from '../services/campusVoiceApi.js';
+import { campusVoiceApi } from '../services/campusVoiceApi.js';
 import { supabase } from '../services/supabaseClient.js';
 
 export type PageRoute =
@@ -17,10 +13,13 @@ export type PageRoute =
   | 'complaint-management'
   | 'profile';
 
+export type DbRole = 'student' | 'faculty_staff' | 'department_coordinator' | 'admin';
+
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
+  dbRole: DbRole;
   role: 'Student' | 'Faculty/Staff' | 'Department Coordinator' | 'College Admin';
   department: string | null;
   meta: string;
@@ -37,6 +36,7 @@ export interface Complaint {
   id: string;
   ticketId: string;
   userId: string;
+  isOwnComplaint: boolean;
   submitterName: string;
   submitterEmail: string;
   submitterRole: string;
@@ -82,6 +82,35 @@ export interface NotificationItem {
   isRead: boolean;
 }
 
+const ROUTE_TO_PATH: Record<PageRoute, string> = {
+  landing: '/',
+  auth: '/auth',
+  'student-dashboard': '/dashboard',
+  'submit-complaint': '/submit-complaint',
+  'my-complaints': '/my-complaints',
+  feedback: '/feedback',
+  'admin-dashboard': '/admin',
+  'complaint-management': '/complaint-management',
+  profile: '/profile',
+};
+
+const PATH_TO_ROUTE: Record<string, PageRoute> = {
+  '/': 'landing',
+  '/auth': 'auth',
+  '/dashboard': 'student-dashboard',
+  '/submit-complaint': 'submit-complaint',
+  '/my-complaints': 'my-complaints',
+  '/feedback': 'feedback',
+  '/admin': 'admin-dashboard',
+  '/complaint-management': 'complaint-management',
+  '/profile': 'profile',
+};
+
+function getInitialRoute(): PageRoute {
+  const path = window.location.pathname;
+  return PATH_TO_ROUTE[path] || 'landing';
+}
+
 interface CampusVoiceContextType {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
@@ -89,15 +118,23 @@ interface CampusVoiceContextType {
   navigate: (page: PageRoute, ticketId?: string) => void;
   selectedTicketId: string | null;
   setSelectedTicketId: (id: string | null) => void;
-  currentUser: UserProfile;
-  updateUserProfile: (updates: Partial<UserProfile>) => Promise<boolean>;
-  loginWithRole: (
-    roleKey: 'student' | 'staff' | 'coordinator' | 'admin',
-    customEmail?: string,
-    customName?: string,
-    customUuid?: string
+  adminActiveTab: 'overview' | 'complaints' | 'analytics' | 'feedback';
+  setAdminActiveTab: (
+    tab: 'overview' | 'complaints' | 'analytics' | 'feedback'
   ) => void;
-  logout: () => void;
+  currentUser: UserProfile | null;
+  isAuthLoading: boolean;
+  updateUserProfile: (updates: Partial<UserProfile>) => Promise<boolean>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (payload: {
+    fullName: string;
+    email: string;
+    password: string;
+    role: 'student' | 'faculty_staff';
+    meta?: string;
+  }) => Promise<{ error: string | null; needsConfirmation?: boolean }>;
+  resetPassword: (email: string) => Promise<{ error: string | null }>;
+  logout: () => Promise<void>;
   complaints: Complaint[];
   visibleComplaints: Complaint[];
   myComplaints: Complaint[];
@@ -108,6 +145,7 @@ interface CampusVoiceContextType {
   dbError: string | null;
   setDbError: (err: string | null) => void;
   refreshFromSupabase: () => Promise<void>;
+  uploadAttachment: (file: File) => Promise<string>;
   createComplaint: (payload: {
     title: string;
     category: string;
@@ -120,32 +158,34 @@ interface CampusVoiceContextType {
   updateComplaintByAdmin: (
     ticketId: string,
     updates: {
+      status: Complaint['status'];
       assignedDepartment?: string;
-      status?: Complaint['status'];
       resolutionNote?: string;
     }
   ) => Promise<void>;
+  verifyAndCloseComplaint: (ticketId: string) => Promise<void>;
   verifyAndCloseTicket: (ticketId: string) => Promise<void>;
+  reopenComplaint: (ticketId: string, reason: string) => Promise<void>;
   reopenTicket: (ticketId: string, reason: string) => Promise<void>;
   submitFeedback: (payload: {
     service: string;
     rating: number;
     comment: string;
   }) => Promise<boolean>;
-  markAllNotificationsRead: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
+  markAllNotificationsRead: () => Promise<void>;
   toastMessage: string | null;
   showToast: (msg: string) => void;
-  adminActiveTab: 'analytics' | 'feedback';
-  setAdminActiveTab: (tab: 'analytics' | 'feedback') => void;
 }
 
 const CampusVoiceContext = createContext<CampusVoiceContextType | undefined>(undefined);
 
-export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      const saved = localStorage.getItem('cv-swiss-theme');
+      const saved = localStorage.getItem('campusvoice-theme');
       if (saved === 'dark' || saved === 'light') return saved;
     } catch {
       // ignore
@@ -153,20 +193,20 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return 'light';
   });
 
-  const [currentPage, setCurrentPage] = useState<PageRoute>('landing');
+  const [currentPage, setCurrentPage] = useState<PageRoute>(getInitialRoute);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
-  const [currentUser, setCurrentUser] = useState<UserProfile>(
-    DEMO_USERS.student as UserProfile
-  );
+  const [adminActiveTab, setAdminActiveTab] = useState<
+    'overview' | 'complaints' | 'analytics' | 'feedback'
+  >('overview');
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
 
-  // 100% Live PostgreSQL state (zero hardcoded sample data)
   const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [feedbackList, setFeedbackList] = useState<FeedbackItem[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
+  const [isLoadingData, setIsLoadingData] = useState<boolean>(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [adminActiveTab, setAdminActiveTab] = useState<'analytics' | 'feedback'>('analytics');
 
   useEffect(() => {
     const root = document.documentElement;
@@ -176,141 +216,241 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       root.classList.remove('dark');
     }
     try {
-      localStorage.setItem('cv-swiss-theme', theme);
+      localStorage.setItem('campusvoice-theme', theme);
     } catch {
       // ignore
     }
   }, [theme]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((current) => (current === msg ? null : current));
-    }, 4000);
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPage(getInitialRoute());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
-  const refreshFromSupabase = useCallback(async () => {
-    setIsLoadingData(true);
-    try {
-      const [dbComplaints, dbFeedback, dbNotifs] = await Promise.all([
-        campusVoiceApi.fetchComplaints(),
-        campusVoiceApi.fetchFeedbackList(),
-        campusVoiceApi.fetchNotifications(),
-      ]);
-      setComplaints(dbComplaints as Complaint[]);
-      setFeedbackList(dbFeedback as FeedbackItem[]);
-      setNotifications(dbNotifs as NotificationItem[]);
-      if (dbComplaints.length > 0 && !selectedTicketId) {
-        setSelectedTicketId(dbComplaints[0].ticketId);
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  }, []);
+
+  const navigate = useCallback((page: PageRoute, ticketId?: string) => {
+    setCurrentPage(page);
+    if (ticketId !== undefined) {
+      setSelectedTicketId(ticketId);
+    }
+    const targetPath = ROUTE_TO_PATH[page] || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const routeByRole = useCallback(
+    (profile: UserProfile) => {
+      if (
+        profile.dbRole === 'admin' ||
+        profile.dbRole === 'department_coordinator'
+      ) {
+        navigate('admin-dashboard');
+      } else {
+        navigate('student-dashboard');
       }
-      setDbError(null);
+    },
+    [navigate]
+  );
+
+  const refreshFromSupabase = useCallback(async () => {
+    if (!currentUser) return;
+    setIsLoadingData(true);
+    setDbError(null);
+    try {
+      const [cData, fData, nData] = await Promise.all([
+        campusVoiceApi.fetchComplaints(currentUser.id),
+        campusVoiceApi.fetchFeedback(),
+        campusVoiceApi.fetchNotifications(currentUser.id),
+      ]);
+      setComplaints(cData);
+      setFeedbackList(fData);
+      setNotifications(nData);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Database connection error';
+      const msg = err instanceof Error ? err.message : 'Failed to load data from Supabase.';
       setDbError(msg);
     } finally {
       setIsLoadingData(false);
     }
-  }, [selectedTicketId]);
+  }, [currentUser]);
+
+  // Listen to Supabase Auth state changes
+  useEffect(() => {
+    let mounted = true;
+
+    const loadSession = async () => {
+      setIsAuthLoading(true);
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user && mounted) {
+          const profile = (await campusVoiceApi.fetchProfile(
+            session.user.id
+          )) as UserProfile;
+          if (mounted) setCurrentUser(profile);
+        } else if (mounted) {
+          setCurrentUser(null);
+        }
+      } catch {
+        if (mounted) setCurrentUser(null);
+      } finally {
+        if (mounted) setIsAuthLoading(false);
+      }
+    };
+
+    loadSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (!mounted) return;
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          setCurrentUser(null);
+          setComplaints([]);
+          setFeedbackList([]);
+          setNotifications([]);
+          setIsAuthLoading(false);
+          return;
+        }
+
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+          try {
+            const profile = (await campusVoiceApi.fetchProfile(
+              session.user.id
+            )) as UserProfile;
+            if (mounted) setCurrentUser(profile);
+          } catch {
+            // profile might still be creating via trigger
+          } finally {
+            if (mounted) setIsAuthLoading(false);
+          }
+        }
+      }
+    );
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
-    refreshFromSupabase();
+    if (currentUser) {
+      refreshFromSupabase();
+    }
+  }, [currentUser, refreshFromSupabase]);
 
-    // Check active Supabase Auth session
-    supabase.auth.getSession().then(({ data }) => {
-      const user = data.session?.user;
-      if (user) {
-        const metaRole =
-          (user.user_metadata?.role as UserProfile['role']) || 'Student';
-        setCurrentUser({
-          id: user.id,
-          name:
-            user.user_metadata?.full_name ||
-            user.email?.split('@')[0] ||
-            'Campus User',
-          email: user.email || '',
-          role: metaRole,
-          department:
-            metaRole === 'Department Coordinator' ? 'Network Operations' : null,
-          meta: metaRole,
-        });
-      }
+  const signIn = async (email: string, password: string) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
     });
-  }, [refreshFromSupabase]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  const navigate = (page: PageRoute, ticketId?: string) => {
-    if (ticketId) {
-      setSelectedTicketId(ticketId);
+    if (error) {
+      return { error: error.message };
     }
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const loginWithRole = (
-    roleKey: 'student' | 'staff' | 'coordinator' | 'admin',
-    customEmail?: string,
-    customName?: string,
-    customUuid?: string
-  ) => {
-    const baseUser = DEMO_USERS[roleKey] as UserProfile;
-    const nextUser: UserProfile = {
-      ...baseUser,
-      id: customUuid || baseUser.id,
-      email: customEmail?.trim() ? customEmail.trim() : baseUser.email,
-      name: customName?.trim() ? customName.trim() : baseUser.name,
-    };
-    setCurrentUser(nextUser);
-
-    if (nextUser.role === 'College Admin' || nextUser.role === 'Department Coordinator') {
-      navigate('admin-dashboard');
-      showToast(`Signed in as ${nextUser.name} (${nextUser.role})`);
-    } else {
-      navigate('student-dashboard');
-      showToast(`Signed in as ${nextUser.name} (${nextUser.role})`);
-    }
-  };
-
-  const updateUserProfile = async (updates: Partial<UserProfile>) => {
-    const nextUser: UserProfile = {
-      ...currentUser,
-      ...updates,
-    };
-    setCurrentUser(nextUser);
-    try {
-      const { error } = await supabase.from('profiles').upsert(
-        [
-          {
-            id: nextUser.id,
-            full_name: nextUser.name,
-            email: nextUser.email,
-            role: nextUser.role,
-            department: nextUser.department || null,
-            academic_meta: nextUser.meta || '',
-          },
-        ],
-        { onConflict: 'id' }
-      );
-      if (error) {
-        setDbError(error.message);
-        showToast(`Profile updated locally (Supabase RLS notice: ${error.message})`);
-        return false;
+    if (data.user) {
+      try {
+        const profile = (await campusVoiceApi.fetchProfile(
+          data.user.id
+        )) as UserProfile;
+        setCurrentUser(profile);
+        routeByRole(profile);
+        showToast(`Signed in as ${profile.name}`);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Could not load user profile.';
+        return { error: msg };
       }
-      showToast('Profile synced with Supabase PostgreSQL.');
-      return true;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update profile';
-      showToast(`Profile updated (${msg})`);
-      return false;
     }
+    return { error: null };
+  };
+
+  const signUp = async (payload: {
+    fullName: string;
+    email: string;
+    password: string;
+    role: 'student' | 'faculty_staff';
+    meta?: string;
+  }) => {
+    const safeRole = payload.role === 'faculty_staff' ? 'faculty_staff' : 'student';
+    const { data, error } = await supabase.auth.signUp({
+      email: payload.email,
+      password: payload.password,
+      options: {
+        data: {
+          full_name: payload.fullName,
+          role: safeRole,
+          meta: payload.meta || (safeRole === 'faculty_staff' ? 'Faculty / Staff' : 'Student'),
+        },
+      },
+    });
+
+    if (error) {
+      return { error: error.message };
+    }
+
+    if (data.user && data.session) {
+      try {
+        const profile = (await campusVoiceApi.fetchProfile(
+          data.user.id
+        )) as UserProfile;
+        setCurrentUser(profile);
+        routeByRole(profile);
+        showToast(`Welcome to CampusVoice, ${profile.name}!`);
+      } catch {
+        // fallback if trigger is slightly delayed
+      }
+      return { error: null, needsConfirmation: false };
+    }
+
+    return { error: null, needsConfirmation: true };
+  };
+
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth`,
+    });
+    if (error) return { error: error.message };
+    return { error: null };
   };
 
   const logout = async () => {
     await supabase.auth.signOut();
+    setCurrentUser(null);
+    setComplaints([]);
+    setFeedbackList([]);
+    setNotifications([]);
     navigate('landing');
-    showToast('Signed out of CampusVoice.');
+    showToast('Signed out.');
+  };
+
+  const updateUserProfile = async (updates: Partial<UserProfile>) => {
+    if (!currentUser) return false;
+    try {
+      await campusVoiceApi.updateProfile(currentUser.id, updates);
+      setCurrentUser((prev) => (prev ? { ...prev, ...updates } : null));
+      showToast('Profile updated.');
+      return true;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
+      setDbError(msg);
+      return false;
+    }
+  };
+
+  const uploadAttachment = async (file: File) => {
+    return campusVoiceApi.uploadComplaintAttachment(file);
   };
 
   const createComplaint = async (payload: {
@@ -322,20 +462,16 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     isAnonymous: boolean;
     photoUrl?: string;
   }) => {
+    if (!currentUser) return null;
     try {
       const ticketId = await campusVoiceApi.createComplaint(payload, currentUser);
       await refreshFromSupabase();
-      setSelectedTicketId(ticketId);
-      showToast(
-        `Ticket ${ticketId} saved to Supabase PostgreSQL${
-          payload.isAnonymous ? ' (Anonymous RLS Masked)' : ''
-        }.`
-      );
+      showToast(`Ticket ${ticketId} submitted.`);
       return ticketId;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to insert complaint';
+      const msg = err instanceof Error ? err.message : 'Failed to submit complaint.';
       setDbError(msg);
-      showToast(`Supabase Error: ${msg}`);
+      showToast(msg);
       return null;
     }
   };
@@ -343,49 +479,57 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const updateComplaintByAdmin = async (
     ticketId: string,
     updates: {
+      status: Complaint['status'];
       assignedDepartment?: string;
-      status?: Complaint['status'];
       resolutionNote?: string;
     }
   ) => {
+    if (!currentUser) return;
     const target = complaints.find((c) => c.ticketId === ticketId);
     if (!target) return;
     try {
-      await campusVoiceApi.updateComplaintByAdmin(target, updates, currentUser);
+      await campusVoiceApi.updateComplaintByAdmin(
+        target.id,
+        ticketId,
+        updates,
+        currentUser
+      );
       await refreshFromSupabase();
-      showToast(`Ticket ${ticketId} updated in Supabase PostgreSQL.`);
+      showToast(`Ticket ${ticketId} updated to ${updates.status}.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update complaint';
+      const msg = err instanceof Error ? err.message : 'Failed to update ticket.';
       setDbError(msg);
-      showToast(`Supabase Error: ${msg}`);
+      showToast(msg);
     }
   };
 
-  const verifyAndCloseTicket = async (ticketId: string) => {
+  const verifyAndCloseComplaint = async (ticketId: string) => {
+    if (!currentUser) return;
     const target = complaints.find((c) => c.ticketId === ticketId);
     if (!target) return;
     try {
-      await campusVoiceApi.verifyAndCloseComplaint(target, currentUser);
+      await campusVoiceApi.verifyAndCloseComplaint(target.id, ticketId, currentUser);
       await refreshFromSupabase();
-      showToast(`Ticket ${ticketId} verified & closed in PostgreSQL.`);
+      showToast(`Ticket ${ticketId} verified and closed.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to close ticket';
+      const msg = err instanceof Error ? err.message : 'Failed to close ticket.';
       setDbError(msg);
-      showToast(`Supabase Error: ${msg}`);
+      showToast(msg);
     }
   };
 
-  const reopenTicket = async (ticketId: string, reason: string) => {
+  const reopenComplaint = async (ticketId: string, reason: string) => {
+    if (!currentUser) return;
     const target = complaints.find((c) => c.ticketId === ticketId);
     if (!target) return;
     try {
-      await campusVoiceApi.reopenComplaint(target, reason, currentUser);
+      await campusVoiceApi.reopenComplaint(target.id, ticketId, reason, currentUser);
       await refreshFromSupabase();
-      showToast(`Ticket ${ticketId} reopened in PostgreSQL.`);
+      showToast(`Ticket ${ticketId} reopened.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to reopen ticket';
+      const msg = err instanceof Error ? err.message : 'Failed to reopen ticket.';
       setDbError(msg);
-      showToast(`Supabase Error: ${msg}`);
+      showToast(msg);
     }
   };
 
@@ -393,56 +537,55 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     service: string;
     rating: number;
     comment: string;
-  }) => {
+  }): Promise<boolean> => {
+    if (!currentUser) return false;
     try {
-      await campusVoiceApi.submitFeedback(payload, currentUser);
+      await campusVoiceApi.createFeedback(payload, currentUser);
       await refreshFromSupabase();
-      showToast(`Feedback for ${payload.service} (${payload.rating}/5) saved to PostgreSQL.`);
+      showToast('Thank you! Your feedback has been recorded.');
       return true;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save feedback';
+      const msg = err instanceof Error ? err.message : 'Failed to submit feedback.';
       setDbError(msg);
-      showToast(`Supabase Error: ${msg}`);
+      showToast(msg);
       return false;
-    }
-  };
-
-  const markAllNotificationsRead = async () => {
-    try {
-      await campusVoiceApi.markAllNotificationsRead();
-      await refreshFromSupabase();
-    } catch {
-      // ignore
     }
   };
 
   const markNotificationRead = async (id: string) => {
     try {
       await campusVoiceApi.markNotificationRead(id);
-      await refreshFromSupabase();
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+      );
     } catch {
       // ignore
     }
   };
 
-  // Apply RLS identity masking and Department Coordinator scoping
-  const maskedAll = complaints.map(
-    (c) => applyRlsIdentityMask(c, currentUser) as Complaint
-  );
+  const markAllNotificationsRead = async () => {
+    if (!currentUser) return;
+    try {
+      await campusVoiceApi.markAllNotificationsRead(currentUser.id);
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    } catch {
+      // ignore
+    }
+  };
 
-  const visibleComplaints =
-    currentUser.role === 'Department Coordinator' && currentUser.department
-      ? maskedAll.filter(
-          (c) =>
-            c.assignedDepartment === currentUser.department ||
-            c.category === 'Wi-Fi and IT'
-        )
-      : maskedAll;
+  const visibleComplaints = React.useMemo(() => {
+    if (!currentUser) return [];
+    if (currentUser.dbRole === 'department_coordinator' && currentUser.department) {
+      return complaints.filter(
+        (c) => c.assignedDepartment === currentUser.department
+      );
+    }
+    return complaints;
+  }, [complaints, currentUser]);
 
-  // For students/staff: show complaints created by them (or all if testing across roles)
-  const myComplaints = complaints.filter(
-    (c) => c.userId === currentUser.id
-  );
+  const myComplaints = React.useMemo(() => {
+    return complaints.filter((c) => c.isOwnComplaint);
+  }, [complaints]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -455,11 +598,16 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         navigate,
         selectedTicketId,
         setSelectedTicketId,
+        adminActiveTab,
+        setAdminActiveTab,
         currentUser,
+        isAuthLoading,
         updateUserProfile,
-        loginWithRole,
+        signIn,
+        signUp,
+        resetPassword,
         logout,
-        complaints: maskedAll,
+        complaints,
         visibleComplaints,
         myComplaints,
         feedbackList,
@@ -469,17 +617,18 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         dbError,
         setDbError,
         refreshFromSupabase,
+        uploadAttachment,
         createComplaint,
         updateComplaintByAdmin,
-        verifyAndCloseTicket,
-        reopenTicket,
+        verifyAndCloseComplaint,
+        verifyAndCloseTicket: verifyAndCloseComplaint,
+        reopenComplaint,
+        reopenTicket: reopenComplaint,
         submitFeedback,
-        markAllNotificationsRead,
         markNotificationRead,
+        markAllNotificationsRead,
         toastMessage,
         showToast,
-        adminActiveTab,
-        setAdminActiveTab,
       }}
     >
       {children}
@@ -490,7 +639,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 export const useCampusVoice = () => {
   const ctx = useContext(CampusVoiceContext);
   if (!ctx) {
-    throw new Error('useCampusVoice must be used inside CampusVoiceProvider');
+    throw new Error('useCampusVoice must be used within CampusVoiceProvider');
   }
   return ctx;
 };

@@ -13,7 +13,7 @@ import { CampusVoiceLogo } from '../components/CampusVoiceLogo';
 import { COMPLAINT_CATEGORIES } from '../services/campusVoiceApi.js';
 
 export const LandingPage: React.FC = () => {
-  const { theme, toggleTheme, navigate, loginWithRole } = useCampusVoice();
+  const { theme, toggleTheme, navigate } = useCampusVoice();
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -61,64 +61,59 @@ export const LandingPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Top-Center Floating Pill Navbar */}
-          <nav
-            aria-label="Primary navigation"
-            className="w-full lg:w-auto flex flex-wrap items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-white/95 dark:bg-[#13111C]/95 backdrop-blur-sm border border-[#E4E2EC] dark:border-[#262236]"
-          >
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => navigate('landing')}
-                className="flex items-center shrink-0 focus:outline-none"
-              >
-                <CampusVoiceLogo />
-              </button>
-              <span
-                aria-hidden="true"
-                className="hidden md:block h-4 w-px bg-[#E4E2EC] dark:bg-[#262236]"
-              />
-            </div>
+          {/* Top-Center Floating Pill Navbar + Separated Action Pill */}
+          <div className="w-full lg:w-auto flex flex-nowrap items-center justify-center gap-3">
+            <nav
+              aria-label="Primary navigation"
+              className="w-auto flex items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-white/95 dark:bg-[#13111C]/95 backdrop-blur-sm border border-[#E4E2EC] dark:border-[#262236]"
+            >
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate('landing')}
+                  className="flex items-center shrink-0 focus:outline-none"
+                >
+                  <CampusVoiceLogo />
+                </button>
+                <span
+                  aria-hidden="true"
+                  className="hidden md:block h-4 w-px bg-[#E4E2EC] dark:bg-[#262236]"
+                />
+              </div>
 
-            <div className="hidden md:flex items-center gap-6">
-              <button
-                type="button"
-                onClick={() => scrollToSection('how-it-works')}
-                className="text-[12px] font-medium text-[#09070F] dark:text-white hover:text-[#7C3AED] dark:hover:text-[#7C3AED] transition-colors whitespace-nowrap"
-              >
-                How It Works
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('anonymity')}
-                className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
-              >
-                Anonymity
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollToSection('categories')}
-                className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
-              >
-                Categories
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('feedback')}
-                className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
-              >
-                Feedback
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('profile')}
-                className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
-              >
-                Profile
-              </button>
-            </div>
+              <div className="hidden md:flex items-center gap-6">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('how-it-works')}
+                  className="text-[12px] font-medium text-[#09070F] dark:text-white hover:text-[#7C3AED] dark:hover:text-[#7C3AED] transition-colors whitespace-nowrap"
+                >
+                  How It Works
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('anonymity')}
+                  className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
+                >
+                  Anonymity
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('categories')}
+                  className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('feedback')}
+                  className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white transition-colors whitespace-nowrap"
+                >
+                  Feedback
+                </button>
+              </div>
+            </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 px-2.5 py-2 rounded-full bg-white/95 dark:bg-[#13111C]/95 backdrop-blur-sm border border-[#E4E2EC] dark:border-[#262236]">
               <button
                 type="button"
                 onClick={toggleTheme}
@@ -147,7 +142,7 @@ export const LandingPage: React.FC = () => {
                 <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             </div>
-          </nav>
+          </div>
 
           {/* Top-Right 12px Micro-Paragraph */}
           <div className="w-full lg:w-60 text-left lg:text-right">
@@ -173,12 +168,12 @@ export const LandingPage: React.FC = () => {
                   <Shield className="w-5 h-5 text-white" strokeWidth={1.5} />
                 </div>
                 <p className="text-[13px] leading-[18px] text-white/95">
-                  Anonymous Reporting Guarantee. Your identity is masked at the PostgreSQL database level via Row Level Security (RLS) so you can report safely.
+                  Anonymous Reporting Guarantee. Protected under strict institutional privacy controls — your identity is hidden from departments and administrators.
                 </p>
               </div>
               <div className="flex flex-col gap-3 pt-6 border-t border-white/20">
                 <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-white/85">
-                  RLS Policy Enforced
+                  Identity Protected
                 </span>
                 <button
                   type="button"
@@ -221,12 +216,12 @@ export const LandingPage: React.FC = () => {
         {/* Bottom Edge Metadata Bar */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[#E4E2EC] dark:border-[#262236]">
           <span className="text-[12px] font-medium tabular-nums text-[#09070F] dark:text-white">
-            V0 / 2026 // CampusVoice
+            CampusVoice // Institutional Portal
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => loginWithRole('student')}
+              onClick={() => navigate('auth')}
               className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#7C3AED] dark:hover:text-[#A78BFA]"
             >
               Student Portal ↗
@@ -234,7 +229,7 @@ export const LandingPage: React.FC = () => {
             <span className="text-[#E4E2EC] dark:text-[#262236]">|</span>
             <button
               type="button"
-              onClick={() => loginWithRole('coordinator')}
+              onClick={() => navigate('auth')}
               className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#7C3AED] dark:hover:text-[#A78BFA]"
             >
               Coordinator Queue ↗
@@ -242,7 +237,7 @@ export const LandingPage: React.FC = () => {
             <span className="text-[#E4E2EC] dark:text-[#262236]">|</span>
             <button
               type="button"
-              onClick={() => loginWithRole('admin')}
+              onClick={() => navigate('auth')}
               className="text-[12px] font-medium text-[#524F63] dark:text-[#9A96AD] hover:text-[#7C3AED] dark:hover:text-[#A78BFA]"
             >
               Admin Command Center ↗
@@ -279,7 +274,7 @@ export const LandingPage: React.FC = () => {
                   01 / Submit Issue
                 </span>
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#09070F] dark:text-white">
-                  Named or RLS-Masked Intake
+                  Named or Anonymous Intake
                 </h3>
                 <p className="text-[14px] leading-[22px] text-[#524F63] dark:text-[#9A96AD]">
                   Select from 9 campus categories, specify building location and urgency, attach up to 2 MB of photo proof, and optionally enable database-level anonymous reporting.

@@ -26,7 +26,7 @@ export const StudentDashboardPage: React.FC = () => {
   const [reopenMode, setReopenMode] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
 
-  // Show student's own tickets, or all PostgreSQL tickets if testing across accounts
+  // Show student's own tickets
   const sourceTickets = myComplaints.length > 0 ? myComplaints : complaints;
 
   const totalSubmitted = sourceTickets.length;
@@ -189,7 +189,7 @@ export const StudentDashboardPage: React.FC = () => {
                       key={st}
                       type="button"
                       onClick={() => setStatusFilter(st)}
-                      className={`px-3 py-1 rounded-full text-[12px] leading-4 tracking-[0.2px] font-medium transition-colors ${pillClass}`}
+                      className={`px-3 py-1 rounded-full text-[12px] leading-4 tracking-[0.2px] font-medium transition-all duration-150 ease-out active:scale-[0.98] hover:border-[#7C3AED]/60 hover:text-[#7C3AED] ${pillClass}`}
                     >
                       {st}
                     </button>
@@ -202,7 +202,7 @@ export const StudentDashboardPage: React.FC = () => {
           <div className="divide-y divide-light-border-subtle dark:divide-dark-border-subtle">
             {isLoadingData ? (
               <div className="p-8 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                Loading complaints from Supabase PostgreSQL...
+                Loading complaints...
               </div>
             ) : filteredTickets.length === 0 ? (
               <div className="p-8 text-center flex flex-col items-center gap-3">
@@ -212,7 +212,7 @@ export const StudentDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('submit-complaint')}
-                  className="px-4 py-2 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium"
+                  className="px-4 py-2 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98]"
                 >
                   + Submit First Complaint →
                 </button>
@@ -275,7 +275,7 @@ export const StudentDashboardPage: React.FC = () => {
               </span>
             </div>
             <p className="text-[14px] leading-[22px] text-on-accent-indigo">
-              Submit anonymously with database-level identity masking.
+              Submit anonymously under strict institutional privacy controls.
             </p>
             <button
               type="button"
@@ -298,7 +298,7 @@ export const StudentDashboardPage: React.FC = () => {
 
             {!activeTicket ? (
               <p className="text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                Submit a complaint to view its live PostgreSQL audit timeline here.
+                Submit a complaint to view its resolution timeline here.
               </p>
             ) : (
               <>

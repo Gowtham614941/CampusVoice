@@ -20,6 +20,9 @@ export const SubmitComplaintPage: React.FC = () => {
   const [photoMeta, setPhotoMeta] = useState<string>('');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
+  const [copiedTicket, setCopiedTicket] = useState(false);
 
   // Compact Campus Feedback section (matching Stitch Screen 4)
   const [feedbackService, setFeedbackService] = useState('Canteen');
@@ -95,7 +98,7 @@ export const SubmitComplaintPage: React.FC = () => {
     });
     setIsSaving(false);
     if (ticketId) {
-      navigate('student-dashboard', ticketId);
+      setSubmittedTicketId(ticketId);
     }
   };
 
@@ -115,7 +118,7 @@ export const SubmitComplaintPage: React.FC = () => {
   return (
     <AppShell
       portalLabel="Grievance Intake"
-      rightSubtext="Report campus issues with optional database-level identity masking."
+      rightSubtext="Report campus issues with optional anonymous identity protection."
     >
       {/* Main Centered 740px Swiss Form + Feedback (Stitch Screen 4) */}
       <div className="flex flex-col items-center gap-6">
@@ -134,15 +137,99 @@ export const SubmitComplaintPage: React.FC = () => {
           aria-label="Submit Complaint Form"
           className="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col"
         >
-          <div className="bg-accent-indigo text-on-accent-indigo px-6 py-4 flex items-center justify-between gap-4 rounded-none">
+          {submittedTicketId ? (
+            <div className="p-8 sm:p-10 flex flex-col items-center text-center gap-5 animate-fadeIn">
+              <div className="w-12 h-12 rounded-full border border-[#7C3AED]/30 bg-[#7C3AED]/10 flex items-center justify-center">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-6 h-6 text-[#7C3AED]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M5 13l4 4L19 7" className="animate-checkDraw" />
+                </svg>
+              </div>
+              <div className="space-y-1.5">
+                <span className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#7C3AED]">
+                  Complaint Logged
+                </span>
+                <h2 className="font-display text-[22px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
+                  Your grievance has been submitted
+                </h2>
+                <p className="text-[13px] text-[#524F63] dark:text-[#9A96AD] max-w-md">
+                  {isAnonymous
+                    ? 'Your identity is protected under strict institutional privacy controls.'
+                    : 'You can track every status update in real time from My Complaints.'}
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-3 px-4 py-2.5 border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#13111C]">
+                <span className="font-mono tabular-nums text-[15px] font-bold text-[#09070F] dark:text-white">
+                  {submittedTicketId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(submittedTicketId);
+                    setCopiedTicket(true);
+                    setTimeout(() => setCopiedTicket(false), 2000);
+                  }}
+                  className="font-ui px-2.5 py-1 rounded-lg text-[11px] font-medium border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all duration-150 ease-out"
+                >
+                  {copiedTicket ? 'Copied ✓' : 'Copy'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('my-complaints', submittedTicketId)}
+                  className="group font-ui h-10 px-5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
+                >
+                  <span>View in My Complaints</span>
+                  <span className="group-hover:translate-x-0.5 transition-transform">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmittedTicketId(null);
+                    setTitle('');
+                    setLocation('');
+                    setDescription('');
+                    setPhotoPreview('');
+                    setPhotoMeta('');
+                  }}
+                  className="font-ui h-10 px-5 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium text-[#09070F] dark:text-white hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#7C3AED]/8 transition-all duration-150 ease-out active:scale-[0.98]"
+                >
+                  Submit Another Issue
+                </button>
+              </div>
+            </div>
+          ) : (
+          <>
+          <div
+            className={`px-6 py-4 flex items-center justify-between gap-4 rounded-none border-b transition-colors duration-200 ${
+              isAnonymous
+                ? 'bg-[#7C3AED]/10 border-[#7C3AED] text-[#09070F] dark:text-white'
+                : 'bg-light-surface-tint dark:bg-dark-surface-tint border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface dark:text-dark-on-surface'
+            }`}
+          >
             <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <Shield
+                className={`w-5 h-5 shrink-0 mt-0.5 transition-transform duration-200 ${
+                  isAnonymous ? 'text-[#7C3AED] scale-110' : 'text-[#524F63] dark:text-[#9A96AD]'
+                }`}
+                strokeWidth={1.5}
+              />
               <div className="flex flex-col gap-1">
-                <span className="text-[18px] font-semibold tracking-[-0.36px] text-on-accent-indigo">
+                <span className="font-display text-[18px] font-semibold tracking-[-0.03em]">
                   Submit Anonymously
                 </span>
-                <p className="text-[13px] leading-[18px] text-on-accent-indigo opacity-90">
-                  Your name and roll number are stripped from coordinator and standard admin views.
+                <p className="text-[13px] leading-[18px] text-[#524F63] dark:text-[#9A96AD] transition-opacity duration-200">
+                  {isAnonymous
+                    ? 'Protected under strict institutional privacy controls — your identity is hidden from departments and administrators.'
+                    : 'Your name and roll number will be visible to the assigned coordinator.'}
                 </p>
               </div>
             </div>
@@ -152,15 +239,13 @@ export const SubmitComplaintPage: React.FC = () => {
               aria-checked={isAnonymous}
               aria-label="Toggle Submit Anonymously"
               onClick={() => setIsAnonymous((p) => !p)}
-              className={`relative inline-flex w-11 h-6 shrink-0 cursor-pointer rounded-full transition-colors duration-150 ${
-                isAnonymous ? 'bg-white' : 'bg-[#09070F]/40'
+              className={`relative inline-flex w-11 h-6 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
+                isAnonymous ? 'bg-[#7C3AED]' : 'bg-[#D4D0E0] dark:bg-[#262236]'
               }`}
             >
               <span
-                className={`absolute top-1 left-1 w-4 h-4 rounded-full transition-transform duration-150 ${
-                  isAnonymous
-                    ? 'translate-x-5 bg-accent-indigo'
-                    : 'translate-x-0 bg-white'
+                className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform duration-200 ease-out ${
+                  isAnonymous ? 'translate-x-5' : 'translate-x-0'
                 }`}
               />
             </button>
@@ -233,10 +318,10 @@ export const SubmitComplaintPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUrgency('Low')}
-                  className={`h-10 rounded-none border text-[12px] font-medium ${
+                  className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                     urgency === 'Low'
-                      ? 'border-accent-indigo bg-accent-indigo text-white'
-                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'border-accent-indigo bg-accent-indigo hover:bg-[#6D28D9] text-white'
+                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#7C3AED]/8'
                   }`}
                 >
                   Low
@@ -244,10 +329,10 @@ export const SubmitComplaintPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUrgency('Medium')}
-                  className={`h-10 rounded-none border text-[12px] font-medium ${
+                  className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                     urgency === 'Medium'
-                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300'
+                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-amber-500/50 hover:text-amber-600 dark:hover:text-amber-300 hover:bg-amber-500/8'
                   }`}
                 >
                   Medium
@@ -255,10 +340,10 @@ export const SubmitComplaintPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setUrgency('High')}
-                  className={`h-10 rounded-none border text-[12px] font-medium ${
+                  className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                     urgency === 'High'
-                      ? 'border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300'
+                      : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-rose-500/50 hover:text-rose-600 dark:hover:text-rose-300 hover:bg-rose-500/8'
                   }`}
                 >
                   High
@@ -353,10 +438,12 @@ export const SubmitComplaintPage: React.FC = () => {
                 disabled={isSaving}
                 className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium disabled:opacity-60"
               >
-                {isSaving ? 'Saving to PostgreSQL...' : 'Submit Complaint →'}
+                {isSaving ? 'Submitting...' : 'Submit Complaint →'}
               </button>
             </div>
           </form>
+          </>
+          )}
         </section>
 
         {/* Compact Campus Feedback Card (matching Stitch Screen 4) */}
@@ -385,10 +472,10 @@ export const SubmitComplaintPage: React.FC = () => {
                 key={srv}
                 type="button"
                 onClick={() => setFeedbackService(srv)}
-                className={`px-3 py-1 rounded-full text-[12px] font-medium ${
+                className={`px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                   feedbackService === srv
-                    ? 'bg-accent-indigo text-on-accent-indigo'
-                    : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle'
+                    ? 'bg-accent-indigo hover:bg-[#6D28D9] text-on-accent-indigo'
+                    : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                 }`}
               >
                 {srv}
@@ -428,7 +515,7 @@ export const SubmitComplaintPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium shrink-0"
+              className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium shrink-0 hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98]"
             >
               Submit Feedback
             </button>

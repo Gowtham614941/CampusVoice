@@ -2,71 +2,70 @@ import React, { useState } from 'react';
 import { Sun, Moon, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 import { useCampusVoice } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from '../components/CampusVoiceLogo';
-import { supabase } from '../services/supabaseClient.js';
 
 export const AuthPage: React.FC = () => {
-  const { theme, toggleTheme, navigate, loginWithRole, showToast } = useCampusVoice();
+  const { theme, toggleTheme, navigate, signIn, signUp, resetPassword, showToast } =
+    useCampusVoice();
 
   const [tab, setTab] = useState<'login' | 'signup'>('login');
-  const [email, setEmail] = useState('gowtham.cs24@campus.edu');
-  const [fullName, setFullName] = useState('Gowtham');
-  const [password, setPassword] = useState('campusvoice2026');
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<
-    'Student' | 'Faculty/Staff' | 'Department Coordinator' | 'College Admin'
-  >('Student');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authInfo, setAuthInfo] = useState<string | null>(null);
+  const [selectedRole, setSelectedRole] = useState<'student' | 'faculty_staff'>(
+    'student'
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthError(null);
+    setAuthInfo(null);
     setIsSubmitting(true);
-    const roleMap: Record<
-      'Student' | 'Faculty/Staff' | 'Department Coordinator' | 'College Admin',
-      'student' | 'staff' | 'coordinator' | 'admin'
-    > = {
-      Student: 'student',
-      'Faculty/Staff': 'staff',
-      'Department Coordinator': 'coordinator',
-      'College Admin': 'admin',
-    };
 
-    let authUuid: string | undefined = undefined;
     try {
       if (tab === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
+        const res = await signUp({
+          fullName: fullName.trim(),
           email: email.trim(),
           password,
-          options: {
-            data: {
-              full_name: fullName.trim(),
-              role: selectedRole,
-            },
-          },
+          role: selectedRole,
         });
-        if (error) {
-          showToast(`Supabase Auth: ${error.message}`);
-        } else if (data.user?.id) {
-          authUuid = data.user.id;
+        if (res.error) {
+          setAuthError(res.error);
+        } else if (res.needsConfirmation) {
+          setAuthInfo(
+            'Account created. Please check your email to confirm your address before signing in.'
+          );
         }
       } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (!error && data.user?.id) {
-          authUuid = data.user.id;
+        const res = await signIn(email.trim(), password);
+        if (res.error) {
+          setAuthError(res.error);
         }
       }
-    } catch {
-      // proceed with RBAC profile
     } finally {
       setIsSubmitting(false);
-      loginWithRole(
-        roleMap[selectedRole],
-        email,
-        tab === 'signup' ? fullName : undefined,
-        authUuid
-      );
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setAuthError(null);
+    setAuthInfo(null);
+    if (!email.trim()) {
+      setAuthError('Enter your campus email address first to reset your password.');
+      return;
+    }
+    setIsSubmitting(true);
+    const res = await resetPassword(email.trim());
+    setIsSubmitting(false);
+    if (res.error) {
+      setAuthError(res.error);
+    } else {
+      setAuthInfo('Password reset link sent to your email.');
+      showToast('Password reset email sent.');
     }
   };
 
@@ -151,7 +150,7 @@ export const AuthPage: React.FC = () => {
             </div>
 
             <span className="text-[12px] font-medium tabular-nums text-on-accent-indigo opacity-85">
-              V0 / 2026 // CampusVoice
+              CampusVoice // Institutional Access
             </span>
           </div>
 
@@ -272,78 +271,76 @@ export const AuthPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Role Selector Pills */}
-                <div className="flex flex-col gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                    Role (Sign Up)
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        'Student',
-                        'Faculty/Staff',
-                        'Department Coordinator',
-                        'College Admin',
-                      ] as const
-                    ).map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => setSelectedRole(r)}
-                        className={`px-3 py-1 rounded-full text-[12px] font-medium ${
-                          selectedRole === r
-                            ? 'bg-accent-indigo text-on-accent-indigo'
-                            : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted'
-                        }`}
-                      >
-                        {r === 'College Admin' ? 'Admin' : r}
-                      </button>
-                    ))}
+                {authError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-sm border border-red-500/40 bg-red-500/10 text-[12px] font-medium text-red-600 dark:text-red-400"
+                  >
+                    {authError}
                   </div>
-                </div>
+                )}
+                {authInfo && (
+                  <div
+                    role="status"
+                    className="p-3 rounded-sm border border-[#7C3AED]/40 bg-[#7C3AED]/10 text-[12px] font-medium text-[#7C3AED]"
+                  >
+                    {authInfo}
+                  </div>
+                )}
+
+                {tab === 'signup' && (
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Role (Sign Up)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { value: 'student', label: 'Student' },
+                          { value: 'faculty_staff', label: 'Faculty / Staff' },
+                        ] as const
+                      ).map((r) => (
+                        <button
+                          key={r.value}
+                          type="button"
+                          onClick={() => setSelectedRole(r.value)}
+                          className={`px-3 py-1 rounded-full text-[12px] font-medium ${
+                            selectedRole === r.value
+                              ? 'bg-accent-indigo text-on-accent-indigo'
+                              : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                          }`}
+                        >
+                          {r.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tab === 'login' && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      className="text-[12px] font-medium text-[#7C3AED] hover:underline"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-10 w-full rounded-sm bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark inline-flex items-center justify-center text-[14px] font-medium hover:opacity-90 transition-opacity disabled:opacity-60"
+                  className="h-10 w-full rounded-lg bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark inline-flex items-center justify-center text-[14px] font-medium hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                 >
                   {isSubmitting
-                    ? 'Connecting to Supabase...'
+                    ? 'Signing in...'
                     : tab === 'login'
                     ? 'Sign In →'
                     : 'Sign Up →'}
                 </button>
               </form>
-            </div>
-
-            {/* Compact Demo Access Pills */}
-            <div className="pt-4 border-t border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                Quick Role Access
-              </span>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => loginWithRole('student')}
-                  className="px-3 py-1 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface hover:border-light-primary"
-                >
-                  Demo Student
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loginWithRole('coordinator')}
-                  className="px-3 py-1 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface hover:border-light-primary"
-                >
-                  Demo Coordinator
-                </button>
-                <button
-                  type="button"
-                  onClick={() => loginWithRole('admin')}
-                  className="px-3 py-1 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-[12px] font-medium text-light-on-surface dark:text-dark-on-surface hover:border-light-primary"
-                >
-                  Demo Admin
-                </button>
-              </div>
             </div>
           </div>
         </section>

@@ -121,10 +121,10 @@ export const MyComplaintsPage: React.FC = () => {
                   key={pill}
                   type="button"
                   onClick={() => setStatusFilter(pill)}
-                  className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap ${
                     active
-                      ? 'bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark'
-                      : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark hover:opacity-90'
+                      : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                   }`}
                 >
                   {pill}
@@ -144,12 +144,12 @@ export const MyComplaintsPage: React.FC = () => {
           >
             {isLoadingData ? (
               <div className="p-10 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                Loading tickets from PostgreSQL...
+                Loading tickets...
               </div>
             ) : filteredTickets.length === 0 ? (
               <div className="p-10 text-center flex flex-col items-center gap-3">
                 <p className="text-[14px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                  No tickets found in PostgreSQL.
+                  No tickets found.
                 </p>
                 <button
                   type="button"

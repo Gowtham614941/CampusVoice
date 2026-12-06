@@ -27,7 +27,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [urgencyFilter, setUrgencyFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All');
 
-  // KPI metrics computed from live PostgreSQL rows
+  // KPI metrics computed from complaint records
   const totalTickets = visibleComplaints.length;
   const openPendingCount = visibleComplaints.filter(
     (c) => c.status !== 'Resolved' && c.status !== 'Closed'
@@ -150,7 +150,7 @@ export const AdminDashboardPage: React.FC = () => {
           <section className="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle divide-y divide-light-border-subtle dark:divide-dark-border-subtle">
             {feedbackList.length === 0 ? (
               <div className="p-8 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                No feedback entries in PostgreSQL yet.
+                No feedback entries yet.
               </div>
             ) : (
               feedbackList.map((fb) => (
@@ -411,7 +411,7 @@ export const AdminDashboardPage: React.FC = () => {
                         colSpan={7}
                         className="px-4 py-8 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted"
                       >
-                        Loading complaints from Supabase PostgreSQL...
+                        Loading complaints...
                       </td>
                     </tr>
                   ) : filteredList.length === 0 ? (
@@ -420,7 +420,7 @@ export const AdminDashboardPage: React.FC = () => {
                         colSpan={7}
                         className="px-4 py-8 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted"
                       >
-                        No complaints in PostgreSQL match your current filter.
+                        No complaints match your current filter.
                       </td>
                     </tr>
                   ) : (
