@@ -1,0 +1,6 @@
+{
+  "name": "CampusVoice — Student Grievance & Feedback Management",
+  "description": "Centralized student grievance tracking, database-masked anonymous reporting, and transparent campus feedback resolution platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

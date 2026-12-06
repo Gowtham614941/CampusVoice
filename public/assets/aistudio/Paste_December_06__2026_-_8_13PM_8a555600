@@ -1,0 +1,2036 @@
+<!-- 1. Public Landing Page -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Public Landing Page</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[1024px] flex flex-col justify-between overflow-hidden px-xl md:px-3xl py-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Background Giant Lowercase Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 1440 420" class="w-full h-auto max-h-[532px] text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet" data-stitch-vh="max-h-[532px]===max-h-[52vh]">
+        <text x="50%" y="390" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="440" letter-spacing="-22">voice</text>
+      </svg>
+    </div>
+
+    <!-- Top Bar: Floating Pill Navbar + Top-Right Micro-Paragraph -->
+    <header class="relative z-20 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-lg">
+      <!-- Top-Left Subtle Label -->
+      <div class="hidden lg:flex items-center h-12">
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Grievance Portal</span>
+      </div>
+
+      <!-- Top-Center Floating Pill Navbar -->
+      <nav aria-label="Primary navigation" class="w-full lg:w-auto flex flex-wrap items-center justify-between gap-md md:gap-xl px-lg py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="#" class="flex items-center shrink-0 rounded-full bg-light-surface px-sm py-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-6 w-auto object-contain">
+        </a>
+
+        <div class="hidden md:flex items-center gap-xl">
+          <a href="#how-it-works" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change" data-design-text-token="label-md">How It Works</a>
+          <a href="#anonymity" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Anonymity</a>
+          <a href="#categories" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Categories</a>
+          <a href="#feedback" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Feedback</a>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+          </button>
+          <a href="../cv-swiss-auth/LoginSignup.html" class="px-md py-xs font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change" data-design-text-token="label-md">Log In</a>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-md">
+            <span>Report</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Top-Right Micro-Paragraph -->
+      <div class="w-full lg:w-64 text-left lg:text-right">
+        <p class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty" data-design-text-token="label-md">
+          Centralized student grievance tracking and anonymous campus feedback. Built for transparent resolution.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Asymmetric Swiss Poster Grid -->
+    <main class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-end gap-2xl pt-2xl pb-lg">
+
+      <!-- Bottom-Left Vertical Accent Block -->
+      <div class="lg:col-span-4 flex flex-col justify-end items-start">
+        <aside id="anonymity" class="w-full sm:w-[240px] min-h-[380px] rounded-none bg-accent-indigo text-on-accent-indigo p-xl flex flex-col justify-between">
+          <div class="flex flex-col gap-md">
+            <span class="font-title text-title-md text-on-accent-indigo" data-design-text-token="title-md">CampusVoice®</span>
+            <p class="font-body text-body-sm text-on-accent-indigo text-pretty" data-design-text-token="body-sm">
+              Anonymous Reporting Guarantee. Your identity is masked at the database level so you can report safely.
+            </p>
+          </div>
+          <a href="../cv-swiss-auth/LoginSignup.html" class="inline-flex items-center gap-xs font-label text-label-md text-on-accent-indigo hover:underline" data-design-text-token="label-md">
+            <span>Privacy Policy</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </aside>
+      </div>
+
+      <!-- Right-Side Stacked Display Headline + Hero Action -->
+      <div class="lg:col-span-8 flex flex-col items-end text-right gap-2xl pb-md">
+        <h1 class="font-display text-display-xl-mobile md:text-display-poster text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-poster">
+          <span class="block">Your</span>
+          <span class="block">Campus.</span>
+          <span class="block">Your Voice.</span>
+          <span class="block">Real Change.</span>
+        </h1>
+
+        <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="inline-flex items-center gap-md group">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark transition-transform duration-state-change group-hover:translate-x-0.5">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">arrow_forward</span>
+          </span>
+          <span class="font-label text-label-lg font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Raise a Complaint</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Bottom Edge Metadata -->
+    <footer class="relative z-10 flex flex-wrap items-end justify-between gap-lg pt-md border-t border-light-border-subtle dark:border-dark-border-subtle">
+      <div class="flex items-center gap-lg">
+        <span class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">V0 / 2026 // CampusVoice</span>
+      </div>
+      <div class="flex items-center gap-lg">
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Student &amp; Admin Portal</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 2. Login & Signup -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Login &amp; Signup</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-[1024px] flex flex-col justify-between px-lg md:px-3xl py-xl gap-2xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top-Center Floating Pill Navbar -->
+    <header class="flex justify-center">
+      <nav aria-label="Authentication navigation" class="inline-flex items-center justify-between gap-lg md:gap-2xl px-lg py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="../cv-swiss-landing/LandingPage.html" class="flex items-center shrink-0 rounded-full bg-light-surface px-sm py-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-6 w-auto object-contain">
+        </a>
+        <a href="../cv-swiss-landing/LandingPage.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">← Back to Home</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Asymmetric Two-Column Auth Container (max-width 920px) -->
+    <main class="flex-1 flex items-center justify-center">
+      <section class="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-12 border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface">
+
+        <!-- Left Panel (340px solid Deep Indigo block, sharp corners) -->
+        <div class="md:col-span-5 bg-accent-indigo text-on-accent-indigo p-2xl flex flex-col justify-between gap-2xl rounded-none">
+          <div class="flex flex-col gap-xl">
+            <div class="flex flex-col gap-sm">
+              <span class="font-label text-label-xs uppercase text-on-accent-indigo" data-design-text-token="label-xs">Access Control</span>
+              <h1 class="font-display text-display-md text-on-accent-indigo text-balance" data-design-text-token="display-md">Your Voice, Protected.</h1>
+            </div>
+
+            <ul class="flex flex-col gap-md">
+              <li class="flex items-start gap-sm">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" style="font-size: 16px;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm text-on-accent-indigo" data-design-text-token="body-sm">Student — File named or anonymous grievances &amp; verify fixes</span>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" style="font-size: 16px;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm text-on-accent-indigo" data-design-text-token="body-sm">Faculty/Staff — Submit academic &amp; lab infrastructure reports</span>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" style="font-size: 16px;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm text-on-accent-indigo" data-design-text-token="body-sm">Department Coordinator — Resolve assigned queue tickets</span>
+              </li>
+              <li class="flex items-start gap-sm">
+                <span class="material-symbols-outlined shrink-0 mt-0.5" style="font-size: 16px;" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-sm text-on-accent-indigo" data-design-text-token="body-sm">Admin — Monitor campus-wide SLAs &amp; resolution analytics</span>
+              </li>
+            </ul>
+          </div>
+
+          <span class="font-label text-label-md tabular-nums text-on-accent-indigo opacity-85" data-design-text-token="label-md">V0 / 2026 // CampusVoice</span>
+        </div>
+
+        <!-- Right Panel (#FFFFFF, generous padding) -->
+        <div class="md:col-span-7 p-2xl flex flex-col justify-between gap-xl bg-light-surface dark:bg-dark-surface">
+          <div class="flex flex-col gap-xl">
+            <!-- Segmented Tab Switcher -->
+            <div class="grid grid-cols-2 p-xs bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle rounded-md" role="tablist">
+              <button type="button" id="tab-login" role="tab" aria-selected="true" class="h-9 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Log In</button>
+              <button type="button" id="tab-signup" role="tab" aria-selected="false" class="h-9 rounded-sm font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface" data-design-text-token="label-md">Sign Up</button>
+            </div>
+
+            <!-- Form -->
+            <form class="flex flex-col gap-lg" onsubmit="return false;">
+              <div class="flex flex-col gap-xs">
+                <label for="auth-email" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">College Email</label>
+                <input id="auth-email" type="email" value="gowtham.cs24@campus.edu" placeholder="name@campus.edu" class="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <label for="auth-password" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Password</label>
+                  <a href="#" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline" data-design-text-token="label-md">Forgot password?</a>
+                </div>
+                <div class="relative">
+                  <input id="auth-password" type="password" value="••••••••••••" class="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface pl-md pr-10 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                  <button type="button" id="toggle-pw" aria-label="Toggle password visibility" class="absolute right-sm top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Role Selector Pills (for Sign Up / Role Context) -->
+              <div class="flex flex-col gap-sm">
+                <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Role (Sign Up)</span>
+                <div class="flex flex-wrap gap-xs">
+                  <span class="px-md py-xs rounded-full bg-accent-indigo text-on-accent-indigo font-label text-label-md" data-design-text-token="label-md">Student</span>
+                  <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Faculty/Staff</span>
+                  <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Department Coordinator</span>
+                  <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Admin</span>
+                </div>
+              </div>
+
+              <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="h-10 w-full rounded-sm bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark inline-flex items-center justify-center font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-lg">
+                Sign In →
+              </a>
+            </form>
+          </div>
+
+          <!-- Compact Demo Access Pills -->
+          <div class="pt-lg border-t border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-sm">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Quick Demo Access</span>
+            <div class="flex flex-wrap gap-sm">
+              <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="px-md py-xs rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-light-primary" data-design-text-token="label-md">Demo Student</a>
+              <a href="../cv-swiss-admin/AdminAnalytics.html" class="px-md py-xs rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-light-primary" data-design-text-token="label-md">Demo Coordinator</a>
+              <a href="../cv-swiss-admin/AdminAnalytics.html" class="px-md py-xs rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:border-light-primary" data-design-text-token="label-md">Demo Admin</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center">
+      <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CampusVoice Identity &amp; Access Gateway</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      const pw = document.getElementById('auth-password');
+      const togglePw = document.getElementById('toggle-pw');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+      togglePw.addEventListener('click', function () {
+        pw.type = pw.type === 'password' ? 'text' : 'password';
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 3. Student Dashboard & My Complaints -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Student Dashboard &amp; My Complaints</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[1024px] flex flex-col justify-between overflow-hidden px-lg md:px-3xl py-xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Giant Subtle Background Lowercase Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 1440 420" class="w-full h-auto max-h-[460px] text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet" data-stitch-vh="max-h-[460px]===max-h-[45vh]">
+        <text x="50%" y="390" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="420" letter-spacing="-20">voice</text>
+      </svg>
+    </div>
+
+    <!-- Top-Center Floating Pill Navbar (Swiss Layout) -->
+    <header class="relative z-20 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-lg">
+      <div class="hidden lg:flex items-center h-12">
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Student Portal</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="w-full lg:w-auto flex flex-wrap items-center justify-between gap-md md:gap-xl px-lg py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="../cv-swiss-landing/LandingPage.html" class="flex items-center shrink-0 rounded-full bg-light-surface px-sm py-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-6 w-auto object-contain">
+        </a>
+
+        <div class="hidden md:flex items-center gap-xl">
+          <a href="../cv-swiss-student-dashboard/StudentDashboard.html" aria-current="page" class="font-label text-label-md text-light-primary dark:text-dark-primary font-semibold" data-design-text-token="label-md">Dashboard</a>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Submit</a>
+          <a href="#my-complaints" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">My Tickets</a>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html#campus-feedback" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Feedback</a>
+          <a href="../cv-swiss-admin/AdminAnalytics.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Admin</a>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface hover:border-light-primary transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="3 unread notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-4 h-4 px-xs rounded-full bg-rose-accent text-on-rose-accent font-label text-label-xs tabular-nums flex items-center justify-center">3</span>
+          </button>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-md">
+            <span>+ Raise</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="w-full lg:w-64 text-left lg:text-right flex flex-col items-start lg:items-end">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Gowtham • Student</span>
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">B.Tech CSE, Year 3</span>
+      </div>
+    </header>
+
+    <!-- Main Swiss Editorial Content -->
+    <main class="relative z-10 flex-1 flex flex-col gap-xl pb-20 md:pb-0">
+      <!-- Swiss Asymmetric Hero Header Row -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-lg border-b border-light-border-subtle dark:border-dark-border-subtle pb-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-xs">01 / Overview</span>
+          <h1 class="font-display text-display-xl-mobile md:text-display-xl text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-xl">Student Dashboard.</h1>
+        </div>
+        <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="inline-flex items-center gap-md group w-fit">
+          <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark transition-transform duration-state-change group-hover:translate-x-0.5">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">arrow_forward</span>
+          </span>
+          <span class="font-label text-label-lg font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Raise a Complaint</span>
+        </a>
+      </section>
+
+      <!-- Top KPI Strip (4 equal cards) -->
+      <section aria-label="Complaint summary metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-sm">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Total Submitted</span>
+          <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">08</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-sm">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">In Progress</span>
+          <span class="font-kpi text-kpi-lg tabular-nums text-light-primary dark:text-dark-primary" data-design-text-token="kpi-lg">03</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-sm">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Resolved</span>
+          <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">04</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-sm">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Pending Verification</span>
+          <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">01</span>
+        </article>
+      </section>
+
+      <!-- Main Content Grid (65% Left / 35% Right) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+        <!-- Left (65% -> 8 cols): My Complaints -->
+        <div id="my-complaints" class="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col">
+          <div class="p-lg border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">My Complaints</h2>
+              <div class="relative w-full sm:w-64">
+                <span class="material-symbols-outlined text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-md top-1/2 -translate-y-1/2" style="font-size: 16px;" aria-hidden="true">search</span>
+                <input type="search" aria-label="Search my complaints" placeholder="Search CV-ID or title..." class="h-9 w-full rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas pl-9 pr-md font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-xs">
+              <span class="px-md py-xs rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md" data-design-text-token="label-md">All</span>
+              <span class="px-md py-xs rounded-full bg-amber-bg text-on-amber-bg border border-amber-border font-label text-label-md" data-design-text-token="label-md">In Review</span>
+              <span class="px-md py-xs rounded-full bg-blue-bg text-on-blue-bg border border-blue-border font-label text-label-md" data-design-text-token="label-md">Assigned</span>
+              <span class="px-md py-xs rounded-full bg-emerald-bg text-on-emerald-bg border border-emerald-border font-label text-label-md" data-design-text-token="label-md">Resolved</span>
+              <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-md" data-design-text-token="label-md">Closed</span>
+            </div>
+          </div>
+
+          <div class="divide-y divide-light-border-subtle dark:divide-dark-border-subtle">
+            <article class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md hover:bg-light-surface-canvas dark:hover:bg-dark-surface-canvas transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1042</span>
+                  <span class="px-sm py-xs rounded-sm bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Wi-Fi &amp; IT</span>
+                  <span class="inline-flex items-center gap-xs font-label text-label-xs text-light-primary dark:text-dark-primary" data-design-text-token="label-xs">
+                    <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">shield</span>
+                    <span>Anonymous</span>
+                  </span>
+                </div>
+                <h3 class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Block B 2nd Floor Wi-Fi Access Point Offline</h3>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="px-md py-xs rounded-full bg-emerald-bg text-on-emerald-bg border border-emerald-border font-label text-label-md" data-design-text-token="label-md">Resolved</span>
+                <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">2h ago</span>
+              </div>
+            </article>
+
+            <article class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md hover:bg-light-surface-canvas dark:hover:bg-dark-surface-canvas transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1039</span>
+                  <span class="px-sm py-xs rounded-sm bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Hostel</span>
+                  <span class="inline-flex items-center gap-xs font-label text-label-xs text-light-primary dark:text-dark-primary" data-design-text-token="label-xs">
+                    <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">shield</span>
+                    <span>Anonymous</span>
+                  </span>
+                </div>
+                <h3 class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="body-md">North Wing Water Purifier Filter Replacement Due</h3>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="px-md py-xs rounded-full bg-blue-bg text-on-blue-bg border border-blue-border font-label text-label-md" data-design-text-token="label-md">Assigned</span>
+                <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">1d ago</span>
+              </div>
+            </article>
+
+            <article class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md hover:bg-light-surface-canvas dark:hover:bg-dark-surface-canvas transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1034</span>
+                  <span class="px-sm py-xs rounded-sm bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Canteen</span>
+                </div>
+                <h3 class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">South Canteen Billing Counter Queue Bottleneck</h3>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="px-md py-xs rounded-full bg-amber-bg text-on-amber-bg border border-amber-border font-label text-label-md" data-design-text-token="label-md">In Review</span>
+                <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">3d ago</span>
+              </div>
+            </article>
+
+            <article class="p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md hover:bg-light-surface-canvas dark:hover:bg-dark-surface-canvas transition-colors duration-state-change">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1028</span>
+                  <span class="px-sm py-xs rounded-sm bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Infrastructure</span>
+                </div>
+                <h3 class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Library Reading Room Air Conditioning Calibration</h3>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-md" data-design-text-token="label-md">Closed</span>
+                <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">5d ago</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right (35% -> 4 cols): Deep Indigo Callout + Active Ticket Timeline -->
+        <div class="lg:col-span-4 flex flex-col gap-lg">
+          <div class="rounded-none bg-accent-indigo text-on-accent-indigo p-xl flex flex-col gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">verified_user</span>
+              <span class="font-label text-label-xs uppercase text-on-accent-indigo" data-design-text-token="label-xs">Privacy Guarantee</span>
+            </div>
+            <p class="font-body text-body-md text-on-accent-indigo text-pretty" data-design-text-token="body-md">
+              Submit anonymously with database-level identity masking.
+            </p>
+            <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="font-label text-label-md text-on-accent-indigo hover:underline w-fit" data-design-text-token="label-md">File Anonymous Ticket →</a>
+          </div>
+
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-xl flex flex-col gap-lg">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Ticket Timeline</span>
+              <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1042</span>
+            </div>
+
+            <ol class="flex flex-col gap-md border-l-2 border-light-border-subtle dark:border-dark-border-subtle pl-lg">
+              <li class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Submitted</span>
+                <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 05, 09:14 AM</span>
+              </li>
+              <li class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Assigned to Network Ops</span>
+                <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 05, 11:30 AM</span>
+              </li>
+              <li class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-on-emerald-bg bg-emerald-bg border border-emerald-border px-sm py-xs rounded-sm w-fit" data-design-text-token="label-md">Resolved — Pending Verification</span>
+                <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 06, 04:10 AM</span>
+              </li>
+            </ol>
+
+            <div class="grid grid-cols-2 gap-sm pt-sm border-t border-light-border-subtle dark:border-dark-border-subtle">
+              <button type="button" class="h-10 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md" data-design-text-token="label-md">Verify &amp; Close</button>
+              <button type="button" class="h-10 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Reopen</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Edge Metadata -->
+    <footer class="relative z-10 flex flex-wrap items-end justify-between gap-lg pt-md border-t border-light-border-subtle dark:border-dark-border-subtle">
+      <span class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">V0 / 2026 // CampusVoice</span>
+      <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Student Dashboard</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 4. Submit Complaint & Campus Feedback -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Submit Complaint &amp; Campus Feedback</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[1024px] flex flex-col justify-between overflow-hidden px-lg md:px-3xl py-xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Giant Subtle Background Lowercase Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 1440 420" class="w-full h-auto max-h-[460px] text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet" data-stitch-vh="max-h-[460px]===max-h-[45vh]">
+        <text x="50%" y="390" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="420" letter-spacing="-20">voice</text>
+      </svg>
+    </div>
+
+    <!-- Top-Center Floating Pill Navbar (Swiss Layout) -->
+    <header class="relative z-20 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-lg">
+      <div class="hidden lg:flex items-center h-12">
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Grievance Intake</span>
+      </div>
+
+      <nav aria-label="Primary navigation" class="w-full lg:w-auto flex flex-wrap items-center justify-between gap-md md:gap-xl px-lg py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="../cv-swiss-landing/LandingPage.html" class="flex items-center shrink-0 rounded-full bg-light-surface px-sm py-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-6 w-auto object-contain">
+        </a>
+
+        <div class="hidden md:flex items-center gap-xl">
+          <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Dashboard</a>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" aria-current="page" class="font-label text-label-md text-light-primary dark:text-dark-primary font-semibold" data-design-text-token="label-md">Submit</a>
+          <a href="../cv-swiss-student-dashboard/StudentDashboard.html#my-complaints" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">My Tickets</a>
+          <a href="#campus-feedback" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Feedback</a>
+          <a href="../cv-swiss-admin/AdminAnalytics.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Admin</a>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface hover:border-light-primary transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="3 unread notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-4 h-4 px-xs rounded-full bg-rose-accent text-on-rose-accent font-label text-label-xs tabular-nums flex items-center justify-center">3</span>
+          </button>
+          <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-md">
+            <span>My Tickets ↗</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="w-full lg:w-64 text-left lg:text-right">
+        <p class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty" data-design-text-token="label-md">
+          Report campus issues with optional database-level identity masking.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Centered 740px Swiss Form + Feedback -->
+    <main class="relative z-10 flex-1 flex flex-col items-center gap-xl">
+      <!-- Swiss Asymmetric Header -->
+      <div class="w-full max-w-[740px] flex flex-col gap-xs border-b border-light-border-subtle dark:border-dark-border-subtle pb-md">
+        <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-xs">02 / Submit &amp; Rate</span>
+        <h1 class="font-display text-display-xl-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-md">Submit a Complaint.</h1>
+      </div>
+
+      <!-- Submit Complaint Card (740px) -->
+      <section aria-label="Submit Complaint Form" class="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col">
+        <div class="bg-accent-indigo text-on-accent-indigo px-xl py-lg flex items-center justify-between gap-lg rounded-none">
+          <div class="flex items-start gap-md">
+            <span class="material-symbols-outlined shrink-0 mt-0.5" style="font-size: 20px;" aria-hidden="true">shield</span>
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md text-on-accent-indigo" data-design-text-token="title-md">Submit Anonymously</span>
+              <p class="font-body text-body-sm text-on-accent-indigo opacity-90 text-pretty" data-design-text-token="body-sm">
+                Your name and roll number are stripped from coordinator and standard admin views.
+              </p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" checked class="sr-only peer" aria-label="Toggle Submit Anonymously">
+            <span class="w-11 h-6 bg-light-cta-dark/40 peer-checked:bg-light-surface rounded-full transition-colors duration-state-change"></span>
+            <span class="absolute left-1 top-1 w-4 h-4 bg-accent-indigo rounded-full transition-transform duration-state-change peer-checked:translate-x-5"></span>
+          </label>
+        </div>
+
+        <form class="p-xl flex flex-col gap-lg" onsubmit="return false;">
+          <div class="flex flex-col gap-xs">
+            <label for="cv-title" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Complaint Title</label>
+            <input id="cv-title" type="text" placeholder="e.g., Block B 2nd Floor Wi-Fi Access Point Offline" class="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+            <div class="flex flex-col gap-xs">
+              <label for="cv-category" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Category</label>
+              <select id="cv-category" class="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <option>Infrastructure</option>
+                <option>Academics</option>
+                <option>Hostel</option>
+                <option>Canteen</option>
+                <option>Transportation</option>
+                <option selected>Wi-Fi &amp; IT</option>
+                <option>Safety</option>
+                <option>Administration</option>
+                <option>General</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="cv-location" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Campus Location / Building</label>
+              <input id="cv-location" type="text" placeholder="e.g., Academic Block B, 2nd Floor" class="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Urgency</span>
+            <div class="grid grid-cols-3 gap-sm">
+              <button type="button" class="h-10 rounded-none border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Low</button>
+              <button type="button" class="h-10 rounded-none border border-amber-border bg-amber-bg font-label text-label-md text-on-amber-bg" data-design-text-token="label-md">Medium</button>
+              <button type="button" class="h-10 rounded-none border border-rose-border bg-rose-bg font-label text-label-md text-on-rose-bg" data-design-text-token="label-md">High</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="cv-description" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Detailed Description</label>
+            <textarea id="cv-description" rows="3" placeholder="Describe when the issue started and how it affects students..." class="w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none"></textarea>
+          </div>
+
+          <div class="border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas p-lg flex items-center justify-center gap-sm text-center">
+            <span class="material-symbols-outlined text-light-on-surface-muted dark:text-dark-on-surface-muted" style="font-size: 20px;" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Attach evidence photo — optional, max 2 MB</span>
+          </div>
+
+          <div class="flex items-center justify-end gap-sm pt-sm border-t border-light-border-subtle dark:border-dark-border-subtle">
+            <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="h-10 px-xl rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface inline-flex items-center justify-center font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Cancel</a>
+            <button type="submit" class="h-10 px-xl rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md" data-design-text-token="label-md">Submit Complaint →</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Compact Campus Feedback Card -->
+      <section id="campus-feedback" aria-label="Campus Feedback" class="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-xl flex flex-col gap-lg">
+        <div class="flex flex-wrap items-center justify-between gap-sm border-b border-light-border-subtle dark:border-dark-border-subtle pb-md">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Campus Feedback</h2>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Rate campus services and share suggestions without filing a formal ticket.</p>
+          </div>
+          <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">4 / 5 — Good</span>
+        </div>
+
+        <div class="flex flex-wrap gap-xs">
+          <span class="px-md py-xs rounded-full bg-accent-indigo text-on-accent-indigo font-label text-label-md" data-design-text-token="label-md">Canteen</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Hostel</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Academics</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Wi-Fi &amp; IT</span>
+          <span class="px-md py-xs rounded-full bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Transportation</span>
+        </div>
+
+        <div class="flex items-center gap-xs" role="group" aria-label="Service rating">
+          <span class="material-symbols-outlined text-on-amber-bg" style="font-size: 24px; font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-on-amber-bg" style="font-size: 24px; font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-on-amber-bg" style="font-size: 24px; font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-on-amber-bg" style="font-size: 24px; font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+          <span class="material-symbols-outlined text-light-on-surface-muted dark:text-dark-on-surface-muted" style="font-size: 24px;" aria-hidden="true">star</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-sm">
+          <input type="text" aria-label="Campus feedback suggestion" placeholder="What is working well, and what should we improve?" class="h-10 flex-1 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-md font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          <button type="button" class="h-10 px-xl rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md shrink-0" data-design-text-token="label-md">Submit Feedback</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Edge Metadata -->
+    <footer class="relative z-10 flex flex-wrap items-end justify-between gap-lg pt-md border-t border-light-border-subtle dark:border-dark-border-subtle">
+      <span class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">V0 / 2026 // CampusVoice</span>
+      <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Submit &amp; Feedback</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 5. Admin Analytics & Complaint Management -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Admin Analytics &amp; Complaint Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[1024px] flex flex-col justify-between overflow-hidden px-lg md:px-3xl py-xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Giant Subtle Background Lowercase Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 1440 420" class="w-full h-auto max-h-[460px] text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet" data-stitch-vh="max-h-[460px]===max-h-[45vh]">
+        <text x="50%" y="390" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="420" letter-spacing="-20">voice</text>
+      </svg>
+    </div>
+
+    <!-- Top-Center Floating Pill Navbar (Swiss Layout) -->
+    <header class="relative z-20 flex flex-col lg:flex-row items-center lg:items-start justify-between gap-lg">
+      <div class="hidden lg:flex items-center h-12">
+        <span class="px-sm py-xs rounded-sm bg-accent-indigo text-on-accent-indigo font-label text-label-xs uppercase" data-design-text-token="label-xs">Admin Portal</span>
+      </div>
+
+      <nav aria-label="Admin navigation" class="w-full lg:w-auto flex flex-wrap items-center justify-between gap-md md:gap-xl px-lg py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="../cv-swiss-landing/LandingPage.html" class="flex items-center shrink-0 rounded-full bg-light-surface px-sm py-xs">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-6 w-auto object-contain">
+        </a>
+
+        <div class="hidden md:flex items-center gap-xl">
+          <a href="#analytics" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Analytics</a>
+          <a href="#all-complaints" aria-current="page" class="font-label text-label-md text-light-primary dark:text-dark-primary font-semibold" data-design-text-token="label-md">All Complaints</a>
+          <a href="#all-complaints" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Queue</a>
+          <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html#campus-feedback" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change" data-design-text-token="label-md">Feedback</a>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface hover:border-light-primary transition-colors duration-state-change focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="3 unread notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-4 h-4 px-xs rounded-full bg-rose-accent text-on-rose-accent font-label text-label-xs tabular-nums flex items-center justify-center">3</span>
+          </button>
+          <a href="../cv-swiss-student-dashboard/StudentDashboard.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md hover:opacity-90 transition-opacity duration-state-change" data-design-text-token="label-md">
+            <span>Student View ↗</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="w-full lg:w-64 text-left lg:text-right flex flex-col items-start lg:items-end">
+        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Dr. Meera • Admin</span>
+        <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Dean of Student Affairs</span>
+      </div>
+    </header>
+
+    <!-- Main Content + Right-Side Slide-Over Drawer -->
+    <div class="relative z-10 flex-1 flex flex-col xl:flex-row gap-xl min-w-0">
+      <main class="flex-1 min-w-0 flex flex-col gap-lg">
+        <!-- Swiss Asymmetric Header -->
+        <div class="flex flex-col gap-xs border-b border-light-border-subtle dark:border-dark-border-subtle pb-md">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-xs">03 / Command Center</span>
+          <h1 class="font-display text-display-xl-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-md">Admin Analytics &amp; Triage.</h1>
+        </div>
+
+        <!-- Top Analytics Strip: 4 KPI Cards -->
+        <section id="analytics" aria-label="Admin KPIs" class="grid grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Total Tickets</span>
+            <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">142</span>
+          </article>
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Open / Pending</span>
+            <span class="font-kpi text-kpi-lg tabular-nums text-light-primary dark:text-dark-primary" data-design-text-token="kpi-lg">28</span>
+          </article>
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Avg. Resolution</span>
+            <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">18h</span>
+          </article>
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col justify-between gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Resolution Rate</span>
+            <span class="font-kpi text-kpi-lg tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="kpi-lg">84%</span>
+          </article>
+        </section>
+
+        <!-- Two Flat Minimal Charts Side-by-Side -->
+        <section aria-label="Charts" class="grid grid-cols-1 md:grid-cols-2 gap-md">
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-md">
+            <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Complaints by Category</span>
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-24 font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Wi-Fi &amp; IT</span>
+                <div class="flex-1 h-3 bg-light-surface-canvas dark:bg-dark-surface-canvas"><div class="h-3 bg-accent-indigo w-4/5"></div></div>
+                <span class="w-8 text-right font-label text-label-md tabular-nums" data-design-text-token="label-md">44</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="w-24 font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Hostel</span>
+                <div class="flex-1 h-3 bg-light-surface-canvas dark:bg-dark-surface-canvas"><div class="h-3 bg-accent-indigo w-3/5"></div></div>
+                <span class="w-8 text-right font-label text-label-md tabular-nums" data-design-text-token="label-md">34</span>
+              </div>
+              <div class="flex items-center gap-sm">
+                <span class="w-24 font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Canteen</span>
+                <div class="flex-1 h-3 bg-light-surface-canvas dark:bg-dark-surface-canvas"><div class="h-3 bg-accent-indigo w-2/5"></div></div>
+                <span class="w-8 text-right font-label text-label-md tabular-nums" data-design-text-token="label-md">24</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex items-center justify-between gap-lg">
+            <div class="flex flex-col gap-sm">
+              <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Status Split</span>
+              <div class="flex flex-col gap-xs">
+                <span class="font-label text-label-md tabular-nums text-on-emerald-bg" data-design-text-token="label-md">Resolved — 84%</span>
+                <span class="font-label text-label-md tabular-nums text-on-blue-bg" data-design-text-token="label-md">In Progress — 11%</span>
+                <span class="font-label text-label-md tabular-nums text-on-amber-bg" data-design-text-token="label-md">In Review — 5%</span>
+              </div>
+            </div>
+            <svg viewBox="0 0 100 100" class="w-24 h-24 shrink-0" aria-hidden="true">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#E4E2EC" stroke-width="14"></circle>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#7C3AED" stroke-width="14" stroke-dasharray="190 226" transform="rotate(-90 50 50)"></circle>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Search, 4 Filters & Management Table -->
+        <section id="all-complaints" class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col">
+          <div class="p-lg border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-wrap items-center gap-sm">
+            <div class="relative flex-1 min-w-44">
+              <span class="material-symbols-outlined text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-md top-1/2 -translate-y-1/2" style="font-size: 16px;" aria-hidden="true">search</span>
+              <input type="search" aria-label="Search all complaints" placeholder="Search ticket ID or issue..." class="h-9 w-full rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas pl-9 pr-md font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <select aria-label="Status filter" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md"><option>Status: All</option></select>
+            <select aria-label="Category filter" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md"><option>Category: All</option></select>
+            <select aria-label="Urgency filter" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md"><option>Urgency: All</option></select>
+            <select aria-label="Department filter" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md"><option>Department: All</option></select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[820px] whitespace-nowrap text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas">
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Ticket ID</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Issue &amp; Category</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Submitter</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Urgency</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Department</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Status</th>
+                  <th class="px-md py-sm font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted text-right" data-design-text-token="label-xs">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-border-subtle dark:divide-dark-border-subtle">
+                <tr class="bg-light-surface-canvas/60 dark:bg-dark-surface-canvas/60">
+                  <td class="px-md py-md font-label text-label-md tabular-nums" data-design-text-token="label-md">CV-1042</td>
+                  <td class="px-md py-md">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm font-semibold" data-design-text-token="body-sm">Block B Wi-Fi Access Point Offline</span>
+                      <span class="font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Wi-Fi &amp; IT</span>
+                    </div>
+                  </td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">lock</span>
+                      <span>Anonymous Student</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-md"><span class="px-sm py-xs rounded-full bg-rose-bg text-on-rose-bg border border-rose-border font-label text-label-xs" data-design-text-token="label-xs">High</span></td>
+                  <td class="px-md py-md">
+                    <select aria-label="Assign department CV-1042" class="h-8 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md">
+                      <option selected>Network Ops</option>
+                      <option>Hostel Maint.</option>
+                    </select>
+                  </td>
+                  <td class="px-md py-md"><span class="px-sm py-xs rounded-full bg-blue-bg text-on-blue-bg border border-blue-border font-label text-label-xs" data-design-text-token="label-xs">In Progress</span></td>
+                  <td class="px-md py-md text-right"><button type="button" class="px-md py-xs rounded-full border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Manage →</button></td>
+                </tr>
+                <tr>
+                  <td class="px-md py-md font-label text-label-md tabular-nums" data-design-text-token="label-md">CV-1039</td>
+                  <td class="px-md py-md">
+                    <div class="flex flex-col">
+                      <span class="font-body text-body-sm font-semibold" data-design-text-token="body-sm">North Wing Water Purifier Filter</span>
+                      <span class="font-label text-label-xs text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Hostel</span>
+                    </div>
+                  </td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">lock</span>
+                      <span>Anonymous Student</span>
+                    </span>
+                  </td>
+                  <td class="px-md py-md"><span class="px-sm py-xs rounded-full bg-amber-bg text-on-amber-bg border border-amber-border font-label text-label-xs" data-design-text-token="label-xs">Medium</span></td>
+                  <td class="px-md py-md">
+                    <select aria-label="Assign department CV-1039" class="h-8 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-label text-label-md">
+                      <option selected>Hostel Maint.</option>
+                    </select>
+                  </td>
+                  <td class="px-md py-md"><span class="px-sm py-xs rounded-full bg-amber-bg text-on-amber-bg border border-amber-border font-label text-label-xs" data-design-text-token="label-xs">In Review</span></td>
+                  <td class="px-md py-md text-right"><button type="button" class="px-md py-xs rounded-full border border-light-border-subtle dark:border-dark-border-subtle font-label text-label-md" data-design-text-token="label-md">Manage →</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right-Side Slide-Over Detail Drawer -->
+      <aside aria-label="Ticket Detail Drawer" class="w-full xl:w-[360px] shrink-0 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-xl flex flex-col justify-between gap-lg">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center justify-between border-b border-light-border-subtle dark:border-dark-border-subtle pb-md">
+            <div class="flex flex-col">
+              <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-xs">Ticket CV-1042</span>
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Block B Wi-Fi Offline</h2>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-blue-bg text-on-blue-bg border border-blue-border font-label text-label-xs" data-design-text-token="label-xs">In Progress</span>
+          </div>
+
+          <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted text-pretty" data-design-text-token="body-sm">
+            Access point AP-B2-04 has been blinking red since 08:30 AM, leaving labs 201–204 without campus Wi-Fi.
+          </p>
+
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC89XYschdQxmbQIbzPMmRZEHRCzo6aXf2pyZZANOyUna0jWFfwJWp0GXNGaN_O5rM01QkDb_D9Js9tx-HQ2RXxEUhSAJMYfjvF-_moT8LOJ84DTHpw0gmOEzUlAlAn7yA1zfhgd-4CSBq6RGAGA4qqYToqeeRugzLEOC8wfI6HMaFD8qylY6Tr0n99GyQy9D9KigJ2bm_F-ib7HBtJqQR-KngZlD7AMDViWoMNIUTdEM0GjTUGslx9h5KwsPnvbg" alt="Evidence photo of Wi-Fi router blinking red" class="w-full h-36 object-cover border border-light-border-subtle dark:border-dark-border-subtle">
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Status History</span>
+            <span class="font-body text-body-sm tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Submitted 09:14 AM → Assigned 11:30 AM</span>
+          </div>
+
+          <div class="flex flex-col gap-sm">
+            <div class="flex flex-col gap-xs">
+              <label for="drawer-dept" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Department Assignment</label>
+              <select id="drawer-dept" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-body text-body-sm">
+                <option selected>Network Operations</option>
+                <option>Infrastructure</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="drawer-status" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Update Status</label>
+              <select id="drawer-status" class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-body text-body-sm">
+                <option>In Progress</option>
+                <option selected>Resolved</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="drawer-note" class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Resolution Note</label>
+              <input id="drawer-note" type="text" value="Replaced faulty PoE injector on switch B2." class="h-9 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-sm font-body text-body-sm">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="h-10 w-full rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md" data-design-text-token="label-md">Save &amp; Notify Student</button>
+      </aside>
+    </div>
+
+    <!-- Bottom Edge Metadata -->
+    <footer class="relative z-10 flex flex-wrap items-end justify-between gap-lg pt-md border-t border-light-border-subtle dark:border-dark-border-subtle">
+      <span class="font-label text-label-md tabular-nums text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">V0 / 2026 // CampusVoice</span>
+      <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">Admin Analytics &amp; Triage</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 6A. Mobile Student Dashboard -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Mobile Student Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[884px] max-w-[390px] mx-auto flex flex-col overflow-hidden bg-light-surface-canvas dark:bg-dark-surface-canvas px-lg py-lg gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Giant Subtle Background Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-16 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 400 140" class="w-full h-auto text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet">
+        <text x="50%" y="130" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="140" letter-spacing="-8">voice</text>
+      </svg>
+    </div>
+
+    <!-- Floating Pill Top Navbar (Swiss Layout) -->
+    <header class="relative z-20">
+      <nav aria-label="Mobile top bar" class="flex items-center justify-between px-md py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <a href="../cv-swiss-landing/LandingPage.html" class="inline-flex items-center px-xs py-xs rounded-full bg-light-surface">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA0HbvIubnXM1CIkCX0T5HgaxpEhXQDhFy10thvR7P5k2U__li37rRimoxRYLUZtbdDjBCkicWU_cGe5mN76p_jJFEPDfrXhbmWKtsyVoL5IvxqbmwlOIOTc7tXKTUf9nPwoWZj7_VfqLzzNNkhxZp46G5RISjTyN5tpmsxAUmixJOO-ohVXAfuxAZ6QoGC3zMS3qDn9B5I8rl0DKFnUIHhEZYXxlfL5nRCpJlbEFdo0XjxJ7QeuwBqZmE" alt="CampusVoice logo" class="h-5 w-auto object-contain">
+        </a>
+        <div class="flex items-center gap-xs">
+          <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="3 unread notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">notifications</span>
+            <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-4 h-4 px-xs rounded-full bg-rose-accent text-on-rose-accent font-label text-label-xs tabular-nums flex items-center justify-center">3</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="relative z-10 flex-1 pb-24 flex flex-col gap-lg">
+      <!-- Swiss Tight-Tracked Title -->
+      <div class="flex flex-col gap-xs border-b border-light-border-subtle dark:border-dark-border-subtle pb-md">
+        <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-xs">01 / Student Portal</span>
+        <h1 class="font-display text-display-xl-mobile text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="display-xl-mobile">Your Tickets.</h1>
+      </div>
+
+      <!-- 2x2 KPI Grid -->
+      <section aria-label="Student KPIs" class="grid grid-cols-2 gap-sm items-stretch">
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-md flex flex-col justify-between gap-xs">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Submitted</span>
+          <span class="font-display text-display-md tabular-nums" data-design-text-token="display-md">08</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-md flex flex-col justify-between gap-xs">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">In Progress</span>
+          <span class="font-display text-display-md tabular-nums text-light-primary dark:text-dark-primary" data-design-text-token="display-md">03</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-md flex flex-col justify-between gap-xs">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Resolved</span>
+          <span class="font-display text-display-md tabular-nums" data-design-text-token="display-md">04</span>
+        </article>
+        <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-md flex flex-col justify-between gap-xs">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Verify</span>
+          <span class="font-display text-display-md tabular-nums" data-design-text-token="display-md">01</span>
+        </article>
+      </section>
+
+      <!-- Sharp Deep Indigo Anonymous Report Banner -->
+      <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="rounded-none bg-accent-indigo text-on-accent-indigo p-lg flex items-center justify-between gap-md group">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined shrink-0" style="font-size: 20px;" aria-hidden="true">shield</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-lg text-on-accent-indigo" data-design-text-token="label-lg">Submit Anonymously</span>
+            <span class="font-body text-body-sm text-on-accent-indigo opacity-90" data-design-text-token="body-sm">Identity masked at database level</span>
+          </div>
+        </div>
+        <span aria-hidden="true" class="font-label text-label-lg transition-transform duration-state-change group-hover:translate-x-0.5">→</span>
+      </a>
+
+      <!-- Stacked Touch-Friendly Ticket Cards -->
+      <section aria-label="Recent Tickets" class="flex flex-col gap-sm">
+        <h2 class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">My Tickets</h2>
+
+        <a href="../cv-swiss-mobile-detail/MobileTicketDetail.html" class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1042</span>
+            <span class="px-sm py-xs rounded-full bg-emerald-bg text-on-emerald-bg border border-emerald-border font-label text-label-xs" data-design-text-token="label-xs">Resolved</span>
+          </div>
+          <span class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Block B 2nd Floor Wi-Fi Access Point Offline</span>
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-md">Wi-Fi &amp; IT • 2h ago</span>
+        </a>
+
+        <a href="../cv-swiss-mobile-detail/MobileTicketDetail.html" class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1039</span>
+            <span class="px-sm py-xs rounded-full bg-blue-bg text-on-blue-bg border border-blue-border font-label text-label-xs" data-design-text-token="label-xs">Assigned</span>
+          </div>
+          <span class="font-body text-body-md font-semibold text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">North Wing Water Purifier Filter Replacement</span>
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="label-md">Hostel • 1d ago</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Floating Pill Bottom Navigation Bar (44px touch targets) -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-3 left-3 right-3 max-w-[366px] mx-auto z-20 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle px-md py-xs grid grid-cols-4 gap-xs">
+      <a href="../cv-swiss-mobile-dashboard/MobileStudentDashboard.html" aria-current="page" class="h-11 flex flex-col items-center justify-center text-light-primary dark:text-dark-primary font-label text-label-xs" data-design-text-token="label-xs">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">home</span>
+        <span>Home</span>
+      </a>
+      <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html" class="h-11 flex flex-col items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-xs" data-design-text-token="label-xs">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
+        <span>Submit +</span>
+      </a>
+      <a href="../cv-swiss-mobile-detail/MobileTicketDetail.html" class="h-11 flex flex-col items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-xs" data-design-text-token="label-xs">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">confirmation_number</span>
+        <span>Tickets</span>
+      </a>
+      <a href="../cv-swiss-submit-feedback/SubmitAndFeedback.html#campus-feedback" class="h-11 flex flex-col items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-xs" data-design-text-token="label-xs">
+        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">rate_review</span>
+        <span>Feedback</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- 6B. Mobile Ticket Detail & Verification -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusVoice — Mobile Ticket Detail &amp; Verification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-indigo': '#7C3AED',
+        'accent-indigo-hover': '#6D28D9',
+        'accent-highlight': '#A78BFA',
+        'on-accent-indigo': '#FFFFFF',
+        'amber-bg': '#FFFBEB',
+        'on-amber-bg': '#92400E',
+        'amber-border': '#FDE68A',
+        'blue-bg': '#EFF6FF',
+        'on-blue-bg': '#1E40AF',
+        'blue-border': '#BFDBFE',
+        'emerald-bg': '#ECFDF5',
+        'on-emerald-bg': '#065F46',
+        'emerald-border': '#A7F3D0',
+        'rose-bg': '#FFF1F2',
+        'on-rose-bg': '#9F1239',
+        'rose-border': '#FECDD3',
+        'rose-accent': '#E11D48',
+        'on-rose-accent': '#FFFFFF',
+        'light-surface-canvas': '#FFFFFF',
+        'light-surface': '#FFFFFF',
+        'light-surface-tint': '#F7F6FA',
+        'light-on-surface': '#09070F',
+        'light-on-surface-muted': '#524F63',
+        'light-border-subtle': '#E4E2EC',
+        'light-primary': '#7C3AED',
+        'light-primary-hover': '#6D28D9',
+        'light-primary-highlight': '#A78BFA',
+        'light-on-primary': '#FFFFFF',
+        'light-cta-dark': '#09070F',
+        'light-on-cta-dark': '#FFFFFF',
+        'light-watermark': '#E4E2EC',
+        'dark-surface-canvas': '#09070F',
+        'dark-surface': '#13111C',
+        'dark-surface-tint': '#13111C',
+        'dark-on-surface': '#FFFFFF',
+        'dark-on-surface-muted': '#9A96AD',
+        'dark-border-subtle': '#262236',
+        'dark-primary': '#7C3AED',
+        'dark-primary-hover': '#6D28D9',
+        'dark-primary-highlight': '#A78BFA',
+        'dark-on-primary': '#FFFFFF',
+        'dark-cta-dark': '#FFFFFF',
+        'dark-on-cta-dark': '#09070F',
+        'dark-watermark': '#13111C',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'md': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['84px', { lineHeight: '82px', letterSpacing: '-3.36px', fontWeight: '800' }],
+        'display-xl': ['72px', { lineHeight: '74px', letterSpacing: '-2.16px', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'kpi-lg': ['36px', { lineHeight: '40px', letterSpacing: '-1.08px', fontWeight: '700' }],
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.84px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.36px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-accent-indigo selection:text-on-accent-indigo transition-colors duration-state-change">
+  <div class="relative min-h-[884px] max-w-[390px] mx-auto flex flex-col overflow-hidden bg-light-surface-canvas dark:bg-dark-surface-canvas px-lg py-lg gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Giant Subtle Background Watermark -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-16 flex items-end justify-center overflow-hidden z-0">
+      <svg viewBox="0 0 400 140" class="w-full h-auto text-light-watermark dark:text-dark-watermark" preserveAspectRatio="xMidYMax meet">
+        <text x="50%" y="130" text-anchor="middle" fill="currentColor" font-family="Inter, sans-serif" font-weight="800" font-size="140" letter-spacing="-8">voice</text>
+      </svg>
+    </div>
+
+    <!-- Floating Pill Top Bar (Swiss Layout) -->
+    <header class="relative z-20">
+      <nav aria-label="Ticket detail top bar" class="flex items-center justify-between px-md py-sm rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle">
+        <div class="flex items-center gap-md">
+          <a href="../cv-swiss-mobile-dashboard/MobileStudentDashboard.html" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">← Back</a>
+          <span class="font-label text-label-md tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-md">CV-1042</span>
+        </div>
+        <button id="theme-toggle" type="button" aria-label="Toggle Light and Dark Mode" class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="theme-toggle-icon" class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">dark_mode</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 pb-24 flex flex-col gap-lg">
+      <!-- Header Card with Emerald Resolved Pill -->
+      <section class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Wi-Fi &amp; IT • Block B</span>
+          <span class="px-sm py-xs rounded-full bg-emerald-bg text-on-emerald-bg border border-emerald-border font-label text-label-xs" data-design-text-token="label-xs">Resolved</span>
+        </div>
+        <h1 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Block B 2nd Floor Wi-Fi Access Point Offline</h1>
+        <span class="inline-flex items-center gap-xs font-label text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">
+          <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">shield</span>
+          <span>Submitted Anonymously</span>
+        </span>
+      </section>
+
+      <!-- Vertical Step-by-Step Resolution Timeline (2px vertical track) -->
+      <section aria-label="Resolution timeline" class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-md">
+        <h2 class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Resolution Timeline</h2>
+        <ol class="flex flex-col gap-lg border-l-2 border-accent-indigo pl-lg">
+          <li class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Submitted</span>
+            <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 05, 09:14 AM</span>
+          </li>
+          <li class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Assigned to Network Operations</span>
+            <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 05, 11:30 AM</span>
+          </li>
+          <li class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-on-emerald-bg" data-design-text-token="label-md">Resolved by Coordinator</span>
+            <span class="font-body text-body-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Dec 06, 04:10 AM</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Admin Resolution Note Box -->
+      <section aria-label="Admin resolution note" class="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-lg flex flex-col gap-xs">
+        <span class="font-label text-label-xs uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-xs">Admin Resolution Note</span>
+        <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-sm">
+          Replaced the faulty PoE injector on switch B2 and verified 5GHz signal coverage across labs 201–204. Please confirm if your connection is stable.
+        </p>
+      </section>
+    </main>
+
+    <!-- Sticky Floating Pill Bottom Action Bar -->
+    <footer class="fixed bottom-3 left-3 right-3 max-w-[366px] mx-auto z-20 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-sm grid grid-cols-2 gap-sm">
+      <button type="button" class="h-10 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark font-label text-label-md" data-design-text-token="label-md">Verify &amp; Close</button>
+      <button type="button" class="h-10 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Reopen Issue</button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      function syncIcon() {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+      try {
+        if (localStorage.getItem('cv-swiss-theme') === 'dark') root.classList.add('dark');
+      } catch (e) {}
+      syncIcon();
+      btn.addEventListener('click', function () {
+        root.classList.toggle('dark');
+        syncIcon();
+        try {
+          localStorage.setItem('cv-swiss-theme', root.classList.contains('dark') ? 'dark' : 'light');
+        } catch (e) {}
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,383 @@
+import React, { useState } from 'react';
+import {
+  Search,
+  Shield,
+  CheckCircle2,
+  RotateCcw,
+  MapPin,
+  Building2,
+  Clock,
+  ArrowLeft,
+} from 'lucide-react';
+import { useCampusVoice } from '../context/CampusVoiceContext';
+import { AppShell } from '../components/AppShell';
+import { StatusPill } from '../components/StatusPill';
+import { COMPLAINT_STATUSES } from '../services/campusVoiceApi.js';
+
+const ALL_SEVEN_STAGES = [
+  'Submitted',
+  'In Review',
+  'Assigned',
+  'In Progress',
+  'Resolved',
+  'Closed',
+  'Reopened',
+];
+
+export const MyComplaintsPage: React.FC = () => {
+  const {
+    complaints,
+    myComplaints,
+    selectedTicketId,
+    setSelectedTicketId,
+    verifyAndCloseTicket,
+    reopenTicket,
+    navigate,
+    isLoadingData,
+  } = useCampusVoice();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('All');
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
+  const [showReopenInput, setShowReopenInput] = useState(false);
+
+  const sourceTickets = myComplaints.length > 0 ? myComplaints : complaints;
+  const filterPills = ['All', ...COMPLAINT_STATUSES];
+
+  const filteredTickets = sourceTickets.filter((ticket) => {
+    const matchesStatus =
+      statusFilter === 'All' || ticket.status === statusFilter;
+    const q = searchQuery.toLowerCase().trim();
+    const matchesSearch =
+      !q ||
+      ticket.ticketId.toLowerCase().includes(q) ||
+      ticket.title.toLowerCase().includes(q) ||
+      ticket.category.toLowerCase().includes(q) ||
+      ticket.location.toLowerCase().includes(q);
+    return matchesStatus && matchesSearch;
+  });
+
+  const activeTicket =
+    filteredTickets.find((t) => t.ticketId === selectedTicketId) ||
+    sourceTickets.find((t) => t.ticketId === selectedTicketId) ||
+    filteredTickets[0] ||
+    null;
+
+  const handleSelectTicket = (ticketId: string) => {
+    setSelectedTicketId(ticketId);
+    setShowReopenInput(false);
+    setMobileDetailOpen(true);
+  };
+
+  const handleReopenSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTicket || !reopenReason.trim()) return;
+    await reopenTicket(activeTicket.ticketId, reopenReason);
+    setReopenReason('');
+    setShowReopenInput(false);
+  };
+
+  return (
+    <AppShell portalLabel="Student Portal">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            01B / Live Status Tracking
+          </span>
+          <h1 className="font-display font-bold text-[28px] leading-[34px] tracking-[-0.84px]">
+            My Complaints &amp; Verification.
+          </h1>
+        </div>
+
+        {/* Search Bar + Status Filter Pills */}
+        <section className="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-[18px] font-semibold tracking-[-0.36px]">
+              Submitted Tickets ({filteredTickets.length})
+            </h2>
+
+            <div className="relative w-full sm:w-72">
+              <Search
+                className="w-4 h-4 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2"
+                strokeWidth={1.5}
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search my complaints"
+                placeholder="Search CV-ID, title, or location..."
+                className="h-9 w-full rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas pl-9 pr-4 text-[13px] focus:border-light-primary focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {filterPills.map((pill) => {
+              const active = statusFilter === pill;
+              return (
+                <button
+                  key={pill}
+                  type="button"
+                  onClick={() => setStatusFilter(pill)}
+                  className={`px-3 py-1 rounded-full text-[12px] font-medium transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark'
+                      : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                  }`}
+                >
+                  {pill}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Master-Detail Grid */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 7 Columns: Ticket List */}
+          <div
+            className={`lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle divide-y divide-light-border-subtle dark:divide-dark-border-subtle ${
+              mobileDetailOpen ? 'hidden lg:block' : 'block'
+            }`}
+          >
+            {isLoadingData ? (
+              <div className="p-10 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Loading tickets from PostgreSQL...
+              </div>
+            ) : filteredTickets.length === 0 ? (
+              <div className="p-10 text-center flex flex-col items-center gap-3">
+                <p className="text-[14px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  No tickets found in PostgreSQL.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigate('submit-complaint')}
+                  className="h-9 px-4 rounded-full bg-accent-indigo text-white text-[12px] font-medium"
+                >
+                  + Submit a Complaint
+                </button>
+              </div>
+            ) : (
+              filteredTickets.map((ticket) => {
+                const isSelected = activeTicket?.ticketId === ticket.ticketId;
+                return (
+                  <article
+                    key={ticket.ticketId}
+                    onClick={() => handleSelectTicket(ticket.ticketId)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        handleSelectTicket(ticket.ticketId);
+                      }
+                    }}
+                    className={`p-4 flex flex-col gap-2 cursor-pointer transition-colors ${
+                      isSelected
+                        ? 'bg-light-surface-tint dark:bg-dark-surface-canvas'
+                        : 'hover:bg-light-surface-tint/60 dark:hover:bg-dark-surface-canvas/60'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[12px] font-mono font-semibold tabular-nums">
+                          {ticket.ticketId}
+                        </span>
+                        <span className="px-2 py-0.5 border border-light-border-subtle dark:border-dark-border-subtle text-[11px] font-medium text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                          {ticket.category}
+                        </span>
+                        <StatusPill status={ticket.urgency} />
+                        {ticket.isAnonymous && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-light-primary dark:text-dark-primary">
+                            <Shield className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Anonymous</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <StatusPill status={ticket.status} />
+                    </div>
+
+                    <h3 className="text-[14px] font-semibold">{ticket.title}</h3>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      <span>{ticket.location}</span>
+                      <span className="font-mono tabular-nums">{ticket.createdAt}</span>
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+
+          {/* Right 5 Columns: Full 7-Stage Timestamped Detail & Verification View */}
+          {activeTicket && (
+            <div
+              className={`lg:col-span-5 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col ${
+                mobileDetailOpen ? 'block' : 'hidden lg:flex'
+              }`}
+            >
+              <div className="lg:hidden px-4 py-3 border-b border-light-border-subtle dark:border-dark-border-subtle flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setMobileDetailOpen(false)}
+                  className="inline-flex items-center gap-1.5 text-[12px] font-medium"
+                >
+                  <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
+                  <span>← Back</span>
+                </button>
+                <span className="text-[12px] font-mono tabular-nums">
+                  {activeTicket.ticketId}
+                </span>
+              </div>
+
+              <div className="p-5 border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                    {activeTicket.category} • {activeTicket.ticketId}
+                  </span>
+                  <StatusPill status={activeTicket.status} />
+                </div>
+
+                <h3 className="text-[18px] font-semibold tracking-[-0.36px]">
+                  {activeTicket.title}
+                </h3>
+
+                {activeTicket.isAnonymous && (
+                  <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-light-primary dark:text-dark-primary">
+                    <Shield className="w-4 h-4" strokeWidth={1.5} />
+                    <span>Submitted Anonymously</span>
+                  </div>
+                )}
+
+                <p className="text-[13px] leading-[18px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  {activeTicket.description}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-accent-indigo shrink-0" strokeWidth={1.5} />
+                    <span className="truncate">{activeTicket.location}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Building2 className="w-3.5 h-3.5 text-accent-indigo shrink-0" strokeWidth={1.5} />
+                    <span className="truncate">{activeTicket.assignedDepartment}</span>
+                  </div>
+                </div>
+
+                {activeTicket.photoUrl && (
+                  <img
+                    src={activeTicket.photoUrl}
+                    alt={`Evidence for ${activeTicket.ticketId}`}
+                    className="w-full h-40 object-cover border border-light-border-subtle dark:border-dark-border-subtle mt-2"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+              </div>
+
+              <div className="p-5 flex flex-col gap-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  Resolution Timeline
+                </span>
+
+                <div className="flex flex-wrap gap-1">
+                  {ALL_SEVEN_STAGES.map((stage) => {
+                    const reached = activeTicket.timeline.some((t) => t.stage === stage);
+                    const isCurrent = activeTicket.status === stage;
+                    return (
+                      <span
+                        key={stage}
+                        className={`px-2 py-0.5 text-[10px] font-mono uppercase border ${
+                          isCurrent
+                            ? 'bg-accent-indigo text-white border-accent-indigo font-semibold'
+                            : reached
+                            ? 'bg-accent-indigo/10 text-accent-indigo border-accent-indigo/30'
+                            : 'bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted border-light-border-subtle dark:border-dark-border-subtle opacity-60'
+                        }`}
+                      >
+                        {stage}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                <ol className="flex flex-col gap-4 border-l-2 border-accent-indigo pl-4">
+                  {activeTicket.timeline.map((entry, idx) => (
+                    <li key={idx} className="flex flex-col gap-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12px] font-medium">
+                          {entry.stage}
+                        </span>
+                        <span className="text-[11px] font-mono tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" strokeWidth={1.5} />
+                          {entry.timestamp}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                        {entry.note}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+
+                {activeTicket.resolutionNote && (
+                  <div className="p-3 bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-1">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      Admin Resolution Note
+                    </span>
+                    <p className="text-[13px] leading-[18px]">
+                      {activeTicket.resolutionNote}
+                    </p>
+                  </div>
+                )}
+
+                {activeTicket.status === 'Resolved' && (
+                  <div className="pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => verifyAndCloseTicket(activeTicket.ticketId)}
+                        className="h-10 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
+                        <span>Verify &amp; Close</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowReopenInput((p) => !p)}
+                        className="h-10 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+                      >
+                        <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+                        <span>Reopen Issue</span>
+                      </button>
+                    </div>
+
+                    {showReopenInput && (
+                      <form onSubmit={handleReopenSubmit} className="flex flex-col gap-2">
+                        <textarea
+                          rows={2}
+                          required
+                          value={reopenReason}
+                          onChange={(e) => setReopenReason(e.target.value)}
+                          placeholder="Why is this issue being reopened?"
+                          className="w-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface p-2 text-[12px]"
+                        />
+                        <button
+                          type="submit"
+                          className="h-9 rounded-full bg-rose-600 text-white text-[12px] font-medium"
+                        >
+                          Confirm Reopen →
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </AppShell>
+  );
+};

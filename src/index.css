@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-label: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-kpi: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-accent-indigo: #7C3AED;
+  --color-accent-indigo-hover: #6D28D9;
+  --color-accent-highlight: #A78BFA;
+  --color-on-accent-indigo: #FFFFFF;
+
+  --color-amber-bg: #FFFBEB;
+  --color-on-amber-bg: #92400E;
+  --color-amber-border: #FDE68A;
+  --color-blue-bg: #EFF6FF;
+  --color-on-blue-bg: #1E40AF;
+  --color-blue-border: #BFDBFE;
+  --color-emerald-bg: #ECFDF5;
+  --color-on-emerald-bg: #065F46;
+  --color-emerald-border: #A7F3D0;
+  --color-rose-bg: #FFF1F2;
+  --color-on-rose-bg: #9F1239;
+  --color-rose-border: #FECDD3;
+  --color-rose-accent: #E11D48;
+  --color-on-rose-accent: #FFFFFF;
+
+  --color-light-surface-canvas: #FFFFFF;
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-tint: #F7F6FA;
+  --color-light-on-surface: #09070F;
+  --color-light-on-surface-muted: #524F63;
+  --color-light-border-subtle: #E4E2EC;
+  --color-light-primary: #7C3AED;
+  --color-light-primary-hover: #6D28D9;
+  --color-light-primary-highlight: #A78BFA;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-cta-dark: #09070F;
+  --color-light-on-cta-dark: #FFFFFF;
+  --color-light-watermark: #E4E2EC;
+
+  --color-dark-surface-canvas: #09070F;
+  --color-dark-surface: #13111C;
+  --color-dark-surface-tint: #13111C;
+  --color-dark-on-surface: #FFFFFF;
+  --color-dark-on-surface-muted: #9A96AD;
+  --color-dark-border-subtle: #262236;
+  --color-dark-primary: #7C3AED;
+  --color-dark-primary-hover: #6D28D9;
+  --color-dark-primary-highlight: #A78BFA;
+  --color-dark-on-primary: #FFFFFF;
+  --color-dark-cta-dark: #FFFFFF;
+  --color-dark-on-cta-dark: #09070F;
+  --color-dark-watermark: #13111C;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
