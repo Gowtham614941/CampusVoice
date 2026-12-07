@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { campusVoiceApi } from '../services/campusVoiceApi.js';
 import { supabase } from '../services/supabaseClient.js';
+import { getFriendlyErrorMessage } from '../utils/errorMessages.js';
 
 export type PageRoute =
   | 'landing'
@@ -163,6 +164,18 @@ interface CampusVoiceContextType {
       resolutionNote?: string;
     }
   ) => Promise<void>;
+  updateComplaint: (
+    ticketId: string,
+    updates: {
+      title: string;
+      category: string;
+      location: string;
+      urgency: 'Low' | 'Medium' | 'High';
+      description: string;
+      photoUrl?: string | null;
+    }
+  ) => Promise<boolean>;
+  deleteComplaint: (ticketId: string) => Promise<boolean>;
   verifyAndCloseComplaint: (ticketId: string) => Promise<void>;
   verifyAndCloseTicket: (ticketId: string) => Promise<void>;
   reopenComplaint: (ticketId: string, reason: string) => Promise<void>;
@@ -281,8 +294,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       setFeedbackList(fData);
       setNotifications(nData);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to load data from Supabase.';
-      setDbError(msg);
+      setDbError(getFriendlyErrorMessage(err, 'load_data'));
     } finally {
       setIsLoadingData(false);
     }
@@ -358,7 +370,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       password,
     });
     if (error) {
-      return { error: error.message };
+      return { error: getFriendlyErrorMessage(error, 'general') };
     }
     if (data.user) {
       try {
@@ -369,8 +381,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
         routeByRole(profile);
         showToast(`Signed in as ${profile.name}`);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Could not load user profile.';
-        return { error: msg };
+        return { error: getFriendlyErrorMessage(err, 'profile') };
       }
     }
     return { error: null };
@@ -421,7 +432,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth`,
     });
-    if (error) return { error: error.message };
+    if (error) return { error: getFriendlyErrorMessage(error, 'general') };
     return { error: null };
   };
 
@@ -443,8 +454,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       showToast('Profile updated.');
       return true;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update profile.';
-      setDbError(msg);
+      setDbError(getFriendlyErrorMessage(err, 'profile'));
       return false;
     }
   };
@@ -469,7 +479,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       showToast(`Ticket ${ticketId} submitted.`);
       return ticketId;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to submit complaint.';
+      const msg = getFriendlyErrorMessage(err, 'submit_complaint');
       setDbError(msg);
       showToast(msg);
       return null;
@@ -497,9 +507,65 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       await refreshFromSupabase();
       showToast(`Ticket ${ticketId} updated to ${updates.status}.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update ticket.';
+      const msg = getFriendlyErrorMessage(err, 'update_status');
       setDbError(msg);
       showToast(msg);
+    }
+  };
+
+  const updateComplaint = async (
+    ticketId: string,
+    updates: {
+      title: string;
+      category: string;
+      location: string;
+      urgency: 'Low' | 'Medium' | 'High';
+      description: string;
+      photoUrl?: string | null;
+    }
+  ): Promise<boolean> => {
+    if (!currentUser) return false;
+    const target = complaints.find((c) => c.ticketId === ticketId);
+    if (!target) return false;
+    try {
+      if (target.photoUrl && updates.photoUrl !== undefined && updates.photoUrl !== target.photoUrl) {
+        await campusVoiceApi.deleteComplaintAttachment(target.photoUrl);
+      }
+      await campusVoiceApi.updateComplaint(
+        target.id,
+        {
+          ...updates,
+          currentStatus: target.status,
+          isAnonymous: target.isAnonymous,
+        },
+        currentUser
+      );
+      await refreshFromSupabase();
+      showToast('Complaint updated');
+      return true;
+    } catch (err: unknown) {
+      const msg = getFriendlyErrorMessage(err, 'update_status');
+      setDbError(msg);
+      showToast(msg);
+      return false;
+    }
+  };
+
+  const deleteComplaint = async (ticketId: string): Promise<boolean> => {
+    if (!currentUser) return false;
+    const target = complaints.find((c) => c.ticketId === ticketId);
+    if (!target) return false;
+    try {
+      await campusVoiceApi.deleteComplaint(target.id, ticketId, target.photoUrl);
+      setComplaints((prev) => prev.filter((c) => c.ticketId !== ticketId));
+      setNotifications((prev) => prev.filter((n) => n.ticketId !== ticketId));
+      showToast('Complaint deleted');
+      return true;
+    } catch (err: unknown) {
+      const msg = getFriendlyErrorMessage(err, 'update_status');
+      setDbError(msg);
+      showToast(msg);
+      return false;
     }
   };
 
@@ -545,7 +611,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       showToast('Thank you! Your feedback has been recorded.');
       return true;
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to submit feedback.';
+      const msg = getFriendlyErrorMessage(err, 'feedback');
       setDbError(msg);
       showToast(msg);
       return false;
@@ -620,6 +686,8 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
         uploadAttachment,
         createComplaint,
         updateComplaintByAdmin,
+        updateComplaint,
+        deleteComplaint,
         verifyAndCloseComplaint,
         verifyAndCloseTicket: verifyAndCloseComplaint,
         reopenComplaint,

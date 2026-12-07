@@ -237,6 +237,102 @@ AS $$
   SELECT department FROM public.profiles WHERE id = auth.uid();
 $$;
 
+-- 6.6 Atomic complaint submission RPC (avoids RLS SELECT-before-author-insert conflict)
+CREATE OR REPLACE FUNCTION public.submit_complaint(
+  p_title TEXT,
+  p_category TEXT,
+  p_location TEXT,
+  p_urgency public.complaint_urgency,
+  p_description TEXT,
+  p_is_anonymous BOOLEAN,
+  p_photo_url TEXT DEFAULT NULL
+)
+RETURNS TABLE (id UUID, ticket_id TEXT)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_user_id UUID := auth.uid();
+  v_profile RECORD;
+  v_complaint_id UUID;
+  v_ticket_id TEXT;
+  v_display_role TEXT;
+BEGIN
+  IF v_user_id IS NULL THEN
+    RAISE EXCEPTION 'Not authenticated';
+  END IF;
+
+  SELECT full_name, email, role INTO v_profile
+  FROM public.profiles
+  WHERE public.profiles.id = v_user_id;
+
+  v_display_role := CASE v_profile.role
+    WHEN 'faculty_staff' THEN 'Faculty/Staff'
+    WHEN 'department_coordinator' THEN 'Department Coordinator'
+    WHEN 'admin' THEN 'College Admin'
+    ELSE 'Student'
+  END;
+
+  INSERT INTO public.complaints (
+    user_id,
+    submitter_name,
+    submitter_email,
+    submitter_role,
+    is_anonymous,
+    title,
+    category,
+    location,
+    urgency,
+    description,
+    photo_url,
+    assigned_department,
+    status
+  )
+  VALUES (
+    CASE WHEN p_is_anonymous THEN NULL ELSE v_user_id END,
+    CASE WHEN p_is_anonymous THEN NULL ELSE v_profile.full_name END,
+    CASE WHEN p_is_anonymous THEN NULL ELSE v_profile.email END,
+    CASE WHEN p_is_anonymous THEN 'Anonymous' ELSE v_display_role END,
+    p_is_anonymous,
+    p_title,
+    p_category,
+    p_location,
+    p_urgency,
+    p_description,
+    p_photo_url,
+    'Unassigned',
+    'Submitted'
+  )
+  RETURNING public.complaints.id, public.complaints.ticket_id
+  INTO v_complaint_id, v_ticket_id;
+
+  INSERT INTO public.complaint_authors (complaint_id, user_id)
+  VALUES (v_complaint_id, v_user_id);
+
+  INSERT INTO public.complaint_status_history (
+    complaint_id, stage, changed_by, changed_by_role, note
+  )
+  VALUES (
+    v_complaint_id,
+    'Submitted',
+    CASE WHEN p_is_anonymous THEN NULL ELSE v_user_id END,
+    CASE WHEN p_is_anonymous THEN 'Anonymous Student' ELSE v_display_role END,
+    'Complaint submitted and ticket generated.'
+  );
+
+  INSERT INTO public.notifications (user_id, ticket_id, title, message)
+  VALUES (
+    v_user_id,
+    v_ticket_id,
+    'Ticket ' || v_ticket_id || ' Submitted',
+    'Your grievance "' || p_title || '" has been logged.'
+  );
+
+  RETURN QUERY SELECT v_complaint_id, v_ticket_id;
+END;
+$$;
+
 -- 7. SECURE MASKED VIEW FOR ANONYMITY
 -- Masks user_id, submitter_name, and submitter_email whenever is_anonymous = true
 CREATE OR REPLACE VIEW public.complaints_masked
@@ -297,11 +393,16 @@ CREATE POLICY "Authenticated users can insert own complaint_authors"
   ON public.complaint_authors FOR INSERT
   WITH CHECK (auth.uid() = user_id);
 
+CREATE POLICY "Authors can delete own complaint_authors"
+  ON public.complaint_authors FOR DELETE
+  USING (auth.uid() = user_id);
+
 -- 8.3 Complaints Policies
 CREATE POLICY "Submitters can view own complaints"
   ON public.complaints FOR SELECT
   USING (
-    EXISTS (
+    user_id = auth.uid()
+    OR EXISTS (
       SELECT 1 FROM public.complaint_authors ca
       WHERE ca.complaint_id = complaints.id AND ca.user_id = auth.uid()
     )
@@ -331,6 +432,35 @@ CREATE POLICY "Coordinators can update department complaints"
   USING (
     public.current_user_role() = 'department_coordinator'
     AND assigned_department = public.current_user_department()
+  );
+
+CREATE POLICY "Submitters can update own early complaints"
+  ON public.complaints FOR UPDATE
+  USING (
+    (
+      user_id = auth.uid()
+      OR EXISTS (
+        SELECT 1 FROM public.complaint_authors ca
+        WHERE ca.complaint_id = complaints.id AND ca.user_id = auth.uid()
+      )
+    )
+    AND status IN ('Submitted', 'In Review')
+  )
+  WITH CHECK (
+    status IN ('Submitted', 'In Review')
+  );
+
+CREATE POLICY "Submitters can delete own early complaints"
+  ON public.complaints FOR DELETE
+  USING (
+    (
+      user_id = auth.uid()
+      OR EXISTS (
+        SELECT 1 FROM public.complaint_authors ca
+        WHERE ca.complaint_id = complaints.id AND ca.user_id = auth.uid()
+      )
+    )
+    AND status IN ('Submitted', 'In Review')
   );
 
 CREATE POLICY "Submitters can verify/close or reopen own resolved complaints"
@@ -394,6 +524,13 @@ CREATE POLICY "Public read access for complaint-attachments"
 CREATE POLICY "Authenticated users can upload to complaint-attachments"
   ON storage.objects FOR INSERT
   WITH CHECK (
+    bucket_id = 'complaint-attachments'
+    AND auth.role() = 'authenticated'
+  );
+
+CREATE POLICY "Authenticated users can delete from complaint-attachments"
+  ON storage.objects FOR DELETE
+  USING (
     bucket_id = 'complaint-attachments'
     AND auth.role() = 'authenticated'
   );

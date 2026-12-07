@@ -8,11 +8,19 @@ import {
   Building2,
   Clock,
   ArrowLeft,
+  Pencil,
+  Trash2,
+  X,
+  Loader2,
+  Upload,
 } from 'lucide-react';
-import { useCampusVoice } from '../context/CampusVoiceContext';
+import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
-import { COMPLAINT_STATUSES } from '../services/campusVoiceApi.js';
+import {
+  COMPLAINT_STATUSES,
+  COMPLAINT_CATEGORIES,
+} from '../services/campusVoiceApi.js';
 
 const ALL_SEVEN_STAGES = [
   'Submitted',
@@ -32,6 +40,9 @@ export const MyComplaintsPage: React.FC = () => {
     setSelectedTicketId,
     verifyAndCloseTicket,
     reopenTicket,
+    updateComplaint,
+    deleteComplaint,
+    uploadAttachment,
     navigate,
     isLoadingData,
   } = useCampusVoice();
@@ -41,6 +52,80 @@ export const MyComplaintsPage: React.FC = () => {
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
   const [showReopenInput, setShowReopenInput] = useState(false);
+
+  // Edit Modal State
+  const [editingTicket, setEditingTicket] = useState<Complaint | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState(COMPLAINT_CATEGORIES[0]);
+  const [editLocation, setEditLocation] = useState('');
+  const [editUrgency, setEditUrgency] = useState<'Low' | 'Medium' | 'High'>('Medium');
+  const [editDescription, setEditDescription] = useState('');
+  const [editPhotoUrl, setEditPhotoUrl] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  // Delete Modal State
+  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const openEditModal = (ticket: Complaint) => {
+    setEditingTicket(ticket);
+    setEditTitle(ticket.title);
+    setEditCategory(ticket.category);
+    setEditLocation(ticket.location);
+    setEditUrgency(ticket.urgency);
+    setEditDescription(ticket.description);
+    setEditPhotoUrl(ticket.photoUrl || null);
+    setEditError(null);
+  };
+
+  const handleEditPhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setEditError(null);
+    try {
+      const url = await uploadAttachment(file);
+      setEditPhotoUrl(url);
+    } catch {
+      setEditError('Unable to upload image. Please select a JPG, PNG, or WebP file under 2 MB.');
+    }
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTicket) return;
+    if (!editTitle.trim() || !editLocation.trim() || !editDescription.trim()) {
+      setEditError('Please fill in the title, location, and description.');
+      return;
+    }
+    setIsUpdating(true);
+    const ok = await updateComplaint(editingTicket.ticketId, {
+      title: editTitle.trim(),
+      category: editCategory,
+      location: editLocation.trim(),
+      urgency: editUrgency,
+      description: editDescription.trim(),
+      photoUrl: editPhotoUrl,
+    });
+    setIsUpdating(false);
+    if (ok) {
+      setEditingTicket(null);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTargetId) return;
+    setIsDeleting(true);
+    const ok = await deleteComplaint(deleteTargetId);
+    setIsDeleting(false);
+    if (ok) {
+      setDeleteTargetId(null);
+      setMobileDetailOpen(false);
+      if (selectedTicketId === deleteTargetId) {
+        setSelectedTicketId(null);
+      }
+    }
+  };
 
   const sourceTickets = myComplaints.length > 0 ? myComplaints : complaints;
   const filterPills = ['All', ...COMPLAINT_STATUSES];
@@ -233,12 +318,41 @@ export const MyComplaintsPage: React.FC = () => {
               </div>
 
               <div className="p-5 border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
                     {activeTicket.category} • {activeTicket.ticketId}
                   </span>
-                  <StatusPill status={activeTicket.status} />
+                  <div className="flex items-center gap-2">
+                    <StatusPill status={activeTicket.status} />
+                    {(activeTicket.status === 'Submitted' ||
+                      activeTicket.status === 'In Review') && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(activeTicket)}
+                          className="h-8 px-2.5 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[12px] font-medium inline-flex items-center gap-1 hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all duration-150 ease-out"
+                        >
+                          <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTargetId(activeTicket.ticketId)}
+                          className="h-8 px-2.5 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-400 text-[12px] font-medium inline-flex items-center gap-1 hover:bg-rose-500/10 transition-all duration-150 ease-out"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          <span>Delete</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
+                {activeTicket.status !== 'Submitted' &&
+                  activeTicket.status !== 'In Review' && (
+                    <p className="text-[11px] text-[#524F63] dark:text-[#9A96AD]">
+                      Editing is locked while this complaint is being handled by a department.
+                    </p>
+                  )}
 
                 <h3 className="text-[18px] font-semibold tracking-[-0.36px]">
                   {activeTicket.title}
@@ -378,6 +492,197 @@ export const MyComplaintsPage: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Edit Complaint Modal */}
+      {editingTicket && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-xl bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-6 max-h-[90vh] overflow-y-auto space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E4E2EC] dark:border-[#262236] pb-3">
+              <div>
+                <span className="font-mono text-[11px] font-semibold text-[#7C3AED] tabular-nums">
+                  {editingTicket.ticketId}
+                </span>
+                <h3 className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
+                  Edit Complaint
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingTicket(null)}
+                aria-label="Close edit modal"
+                className="w-8 h-8 rounded-lg border border-[#E4E2EC] dark:border-[#262236] inline-flex items-center justify-center hover:border-[#7C3AED]"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 text-sm text-rose-600 dark:text-rose-300">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Complaint Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                    Category
+                  </label>
+                  <select
+                    value={editCategory}
+                    onChange={(e) => setEditCategory(e.target.value)}
+                    className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
+                  >
+                    {COMPLAINT_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                    Campus Location / Building
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editLocation}
+                    onChange={(e) => setEditLocation(e.target.value)}
+                    className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Urgency Level
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['Low', 'Medium', 'High'] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setEditUrgency(u)}
+                      className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
+                        editUrgency === u
+                          ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                          : 'border-[#E4E2EC] dark:border-[#262236] text-[#524F63] dark:text-[#9A96AD] hover:border-[#7C3AED]'
+                      }`}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Detailed Description
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="p-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Evidence Photo
+                </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="h-9 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[12px] font-medium inline-flex items-center gap-1.5 cursor-pointer hover:border-[#7C3AED]">
+                    <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>{editPhotoUrl ? 'Replace Photo' : 'Upload Photo'}</span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleEditPhotoChange}
+                      className="hidden"
+                    />
+                  </label>
+                  {editPhotoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setEditPhotoUrl(null)}
+                      className="h-9 px-3 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-400 text-[12px] font-medium hover:bg-rose-500/10"
+                    >
+                      Remove Photo
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E4E2EC] dark:border-[#262236] flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingTicket(null)}
+                  className="h-10 px-4 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium hover:border-[#7C3AED]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="h-10 px-5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                >
+                  {isUpdating && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTargetId && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+          <div className="w-full max-w-md bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-6 space-y-4">
+            <h3 className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
+              Delete Complaint
+            </h3>
+            <p className="font-sans text-[14px] text-[#524F63] dark:text-[#9A96AD]">
+              Are you sure you want to delete this complaint? This action cannot be undone.
+            </p>
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTargetId(null)}
+                className="h-10 px-4 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium hover:border-[#7C3AED]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleConfirmDelete}
+                className="h-10 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+              >
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Delete Complaint</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 };

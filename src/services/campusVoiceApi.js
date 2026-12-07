@@ -215,56 +215,20 @@ export const campusVoiceApi = {
     }));
   },
 
-  async createComplaint(payload, user) {
-    const insertRow = {
-      user_id: payload.isAnonymous ? null : user.id,
-      submitter_name: payload.isAnonymous ? null : user.name,
-      submitter_email: payload.isAnonymous ? null : user.email,
-      submitter_role: payload.isAnonymous ? 'Anonymous' : user.role,
-      is_anonymous: Boolean(payload.isAnonymous),
-      title: payload.title,
-      category: payload.category,
-      location: payload.location,
-      urgency: payload.urgency,
-      description: payload.description,
-      photo_url: payload.photoUrl || null,
-      assigned_department: 'Unassigned',
-      status: 'Submitted',
-    };
-
-    const { data: created, error } = await supabase
-      .from('complaints')
-      .insert(insertRow)
-      .select('id, ticket_id')
-      .single();
+  async createComplaint(payload, _user) {
+    const { data, error } = await supabase.rpc('submit_complaint', {
+      p_title: payload.title,
+      p_category: payload.category,
+      p_location: payload.location,
+      p_urgency: payload.urgency,
+      p_description: payload.description,
+      p_is_anonymous: Boolean(payload.isAnonymous),
+      p_photo_url: payload.photoUrl || null,
+    });
 
     if (error) throw error;
-
-    const { error: authorErr } = await supabase
-      .from('complaint_authors')
-      .insert({
-        complaint_id: created.id,
-        user_id: user.id,
-      });
-
-    if (authorErr) throw authorErr;
-
-    await supabase.from('complaint_status_history').insert({
-      complaint_id: created.id,
-      stage: 'Submitted',
-      changed_by: payload.isAnonymous ? null : user.id,
-      changed_by_role: payload.isAnonymous ? 'Anonymous Student' : user.role,
-      note: 'Complaint submitted and ticket generated.',
-    });
-
-    await supabase.from('notifications').insert({
-      user_id: user.id,
-      ticket_id: created.ticket_id,
-      title: `Ticket ${created.ticket_id} Submitted`,
-      message: `Your grievance "${payload.title}" has been logged.`,
-    });
-
-    return created.ticket_id;
+    const row = Array.isArray(data) ? data[0] : data;
+    return row?.ticket_id;
   },
 
   async updateComplaintByAdmin(complaintId, ticketId, updates, actor) {
@@ -306,6 +270,56 @@ export const campusVoiceApi = {
       title: `Ticket ${ticketId} — ${updates.status}`,
       message: noteParts.join(' — ') || `Status updated to ${updates.status}.`,
     });
+  },
+
+  async deleteComplaintAttachment(photoUrl) {
+    if (!photoUrl || !photoUrl.includes('/complaint-attachments/')) return;
+    const path = photoUrl.split('/complaint-attachments/')[1];
+    if (!path) return;
+    await supabase.storage.from(supabaseConfig.bucketName).remove([path]);
+  },
+
+  async updateComplaint(complaintId, updates, actor) {
+    const dbUpdates = {
+      title: updates.title,
+      category: updates.category,
+      location: updates.location,
+      urgency: updates.urgency,
+      description: updates.description,
+    };
+    if (updates.photoUrl !== undefined) {
+      dbUpdates.photo_url = updates.photoUrl;
+    }
+
+    const { error } = await supabase
+      .from('complaints')
+      .update(dbUpdates)
+      .eq('id', complaintId);
+
+    if (error) throw error;
+
+    await supabase.from('complaint_status_history').insert({
+      complaint_id: complaintId,
+      stage: updates.currentStatus || 'Submitted',
+      changed_by: updates.isAnonymous ? null : actor.id,
+      changed_by_role: updates.isAnonymous ? 'Anonymous Student' : actor.role,
+      note: 'Complaint details updated by submitter.',
+    });
+  },
+
+  async deleteComplaint(complaintId, ticketId, photoUrl) {
+    if (photoUrl) {
+      await this.deleteComplaintAttachment(photoUrl);
+    }
+
+    const { error } = await supabase
+      .from('complaints')
+      .delete()
+      .eq('id', complaintId);
+
+    if (error) throw error;
+
+    await supabase.from('notifications').delete().eq('ticket_id', ticketId);
   },
 
   async verifyAndCloseComplaint(complaintId, ticketId, actor) {

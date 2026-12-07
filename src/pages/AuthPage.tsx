@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Moon, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
+import { Sun, Moon, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useCampusVoice } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from '../components/CampusVoiceLogo';
 
@@ -274,9 +274,10 @@ export const AuthPage: React.FC = () => {
                 {authError && (
                   <div
                     role="alert"
-                    className="p-3 rounded-sm border border-red-500/40 bg-red-500/10 text-[12px] font-medium text-red-600 dark:text-red-400"
+                    className="p-3 rounded-lg border border-rose-500/30 bg-rose-500/10 font-sans text-sm text-rose-600 dark:text-rose-300 flex items-start gap-2"
                   >
-                    {authError}
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <span>{authError}</span>
                   </div>
                 )}
                 {authInfo && (
