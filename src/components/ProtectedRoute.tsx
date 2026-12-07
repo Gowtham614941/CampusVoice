@@ -22,11 +22,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     }
 
     if (!allowedRoles.includes(currentUser.dbRole)) {
-      if (
-        currentUser.dbRole === 'admin' ||
-        currentUser.dbRole === 'department_coordinator'
-      ) {
+      if (currentUser.dbRole === 'admin') {
         navigate('admin-dashboard');
+      } else if (currentUser.dbRole === 'department_coordinator') {
+        navigate('complaint-management');
       } else {
         navigate('student-dashboard');
       }

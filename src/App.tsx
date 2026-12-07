@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { LayoutGroup } from 'motion/react';
 import {
   CampusVoiceProvider,
   useCampusVoice,
@@ -18,13 +19,44 @@ import { MyComplaintsPage } from './pages/MyComplaintsPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { ComplaintManagementPage } from './pages/ComplaintManagementPage';
+import { AdminFeedbackPage } from './pages/AdminFeedbackPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
 import { UserProfilePage } from './pages/UserProfilePage';
 
 const CampusVoiceRouter: React.FC = () => {
   const { currentPage, toastMessage } = useCampusVoice();
 
   return (
-    <div key={currentPage} className="relative min-h-screen animate-pageEnter">
+    <LayoutGroup>
+      <div className="relative min-h-screen bg-white dark:bg-[#09070F] transition-colors duration-200">
+        {/* Non-interactive Backdrop Refraction Layer */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
+        >
+          <div
+            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[920px] h-[420px] rounded-full blur-[110px] opacity-[0.16] dark:opacity-[0.26]"
+            style={{
+              background:
+                'radial-gradient(circle at 40% 50%, #7C3AED 0%, #818CF8 45%, transparent 75%)',
+            }}
+          />
+          <div
+            className="absolute top-[38%] -right-24 w-[520px] h-[520px] rounded-full blur-[110px] opacity-[0.12] dark:opacity-[0.20]"
+            style={{
+              background:
+                'radial-gradient(circle, #A78BFA 0%, #6366F1 45%, transparent 75%)',
+            }}
+          />
+          <div
+            className="absolute inset-0 opacity-[0.03] dark:opacity-[0.04]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            }}
+          />
+        </div>
       {currentPage === 'landing' && <LandingPage />}
       {currentPage === 'auth' && <AuthPage />}
 
@@ -51,13 +83,23 @@ const CampusVoiceRouter: React.FC = () => {
         </ProtectedRoute>
       )}
       {currentPage === 'admin-dashboard' && (
-        <ProtectedRoute allowedRoles={['department_coordinator', 'admin']}>
+        <ProtectedRoute allowedRoles={['admin']}>
           <AdminDashboardPage />
         </ProtectedRoute>
       )}
       {currentPage === 'complaint-management' && (
         <ProtectedRoute allowedRoles={['department_coordinator', 'admin']}>
           <ComplaintManagementPage />
+        </ProtectedRoute>
+      )}
+      {currentPage === 'admin-feedback' && (
+        <ProtectedRoute allowedRoles={['department_coordinator', 'admin']}>
+          <AdminFeedbackPage />
+        </ProtectedRoute>
+      )}
+      {currentPage === 'admin-users' && (
+        <ProtectedRoute allowedRoles={['admin']}>
+          <AdminUsersPage />
         </ProtectedRoute>
       )}
       {currentPage === 'profile' && (
@@ -84,6 +126,7 @@ const CampusVoiceRouter: React.FC = () => {
         </div>
       )}
     </div>
+    </LayoutGroup>
   );
 };
 

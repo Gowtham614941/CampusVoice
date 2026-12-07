@@ -23,7 +23,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white font-body antialiased transition-colors duration-150 overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[#09070F] dark:text-white font-body antialiased transition-colors duration-200 overflow-x-hidden">
       {/* HERO SECTION: Asymmetric Swiss Poster Layout */}
       <div className="relative min-h-screen flex flex-col justify-between overflow-hidden px-6 md:px-12 py-6 max-w-[1440px] mx-auto">
         {/* Background Giant Lowercase Watermark "voice" */}
@@ -65,7 +65,7 @@ export const LandingPage: React.FC = () => {
           <div className="w-full lg:w-auto flex flex-nowrap items-center justify-center gap-3">
             <nav
               aria-label="Primary navigation"
-              className="w-auto flex items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-white/95 dark:bg-[#13111C]/95 backdrop-blur-sm border border-[#E4E2EC] dark:border-[#262236]"
+              className="w-auto flex items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
             >
               <div className="flex items-center gap-4">
                 <button
@@ -113,7 +113,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </nav>
 
-            <div className="flex items-center gap-2 px-2.5 py-2 rounded-full bg-white/95 dark:bg-[#13111C]/95 backdrop-blur-sm border border-[#E4E2EC] dark:border-[#262236]">
+            <div className="flex items-center gap-2 p-1.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]">
               <button
                 type="button"
                 onClick={toggleTheme}

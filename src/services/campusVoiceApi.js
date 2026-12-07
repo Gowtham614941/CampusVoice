@@ -98,6 +98,37 @@ export const campusVoiceApi = {
     };
   },
 
+  async fetchAllProfiles() {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, full_name, email, role, department, meta')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return (data || []).map((p) => ({
+      id: p.id,
+      name: p.full_name,
+      email: p.email,
+      dbRole: p.role,
+      role: mapDbRoleToDisplay(p.role),
+      department: p.department || null,
+      meta: p.meta || '',
+    }));
+  },
+
+  async updateUserRoleAndDepartment(userId, role, department) {
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        role,
+        department: role === 'department_coordinator' ? department : null,
+      })
+      .eq('id', userId);
+
+    if (error) throw error;
+    return true;
+  },
+
   async updateProfile(userId, updates) {
     const payload = {};
     if (updates.name !== undefined) payload.full_name = updates.name;

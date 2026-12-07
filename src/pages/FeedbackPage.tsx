@@ -56,7 +56,7 @@ export const FeedbackPage: React.FC = () => {
         {/* Campus Feedback Card (740px) */}
         <section
           aria-label="Campus Feedback"
-          className="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-6 flex flex-col gap-4"
+          className="w-full max-w-3xl glass-panel rounded-xl p-6 sm:p-7 flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
             <div className="flex flex-col gap-1">
@@ -124,7 +124,7 @@ export const FeedbackPage: React.FC = () => {
               onChange={(e) => setComment(e.target.value)}
               aria-label="Campus feedback suggestion"
               placeholder="What is working well, and what should we improve?"
-              className="h-10 flex-1 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] focus:border-light-primary focus:outline-none"
+              className="h-10 flex-1 rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] focus:border-light-primary focus:outline-none transition-colors"
             />
             <button
               type="submit"
@@ -139,7 +139,7 @@ export const FeedbackPage: React.FC = () => {
         {/* Recent Feedback List */}
         <section
           aria-label="Past Feedback Submissions"
-          className="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col"
+          className="w-full max-w-3xl glass-panel rounded-xl overflow-hidden flex flex-col"
         >
           <div className="p-4 border-b border-light-border-subtle dark:border-dark-border-subtle flex items-center justify-between">
             <h3 className="text-[16px] font-semibold">
@@ -164,7 +164,7 @@ export const FeedbackPage: React.FC = () => {
                 <article key={item.id} className="p-4 flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 bg-accent-indigo/10 text-accent-indigo text-[11px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-md bg-accent-indigo/10 text-accent-indigo text-[11px] font-semibold">
                         {item.service}
                       </span>
                       <span className="text-[12px] font-mono tabular-nums font-semibold">

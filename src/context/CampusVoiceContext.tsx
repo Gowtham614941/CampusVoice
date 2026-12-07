@@ -12,6 +12,8 @@ export type PageRoute =
   | 'feedback'
   | 'admin-dashboard'
   | 'complaint-management'
+  | 'admin-feedback'
+  | 'admin-users'
   | 'profile';
 
 export type DbRole = 'student' | 'faculty_staff' | 'department_coordinator' | 'admin';
@@ -91,7 +93,9 @@ const ROUTE_TO_PATH: Record<PageRoute, string> = {
   'my-complaints': '/my-complaints',
   feedback: '/feedback',
   'admin-dashboard': '/admin',
-  'complaint-management': '/complaint-management',
+  'complaint-management': '/admin/complaints',
+  'admin-feedback': '/admin/feedback',
+  'admin-users': '/admin/users',
   profile: '/profile',
 };
 
@@ -103,6 +107,9 @@ const PATH_TO_ROUTE: Record<string, PageRoute> = {
   '/my-complaints': 'my-complaints',
   '/feedback': 'feedback',
   '/admin': 'admin-dashboard',
+  '/admin/complaints': 'complaint-management',
+  '/admin/feedback': 'admin-feedback',
+  '/admin/users': 'admin-users',
   '/complaint-management': 'complaint-management',
   '/profile': 'profile',
 };
@@ -263,16 +270,15 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo(0, 0);
   }, []);
 
   const routeByRole = useCallback(
     (profile: UserProfile) => {
-      if (
-        profile.dbRole === 'admin' ||
-        profile.dbRole === 'department_coordinator'
-      ) {
+      if (profile.dbRole === 'admin') {
         navigate('admin-dashboard');
+      } else if (profile.dbRole === 'department_coordinator') {
+        navigate('complaint-management');
       } else {
         navigate('student-dashboard');
       }
@@ -641,9 +647,19 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const visibleComplaints = React.useMemo(() => {
     if (!currentUser) return [];
-    if (currentUser.dbRole === 'department_coordinator' && currentUser.department) {
+    if (currentUser.dbRole === 'department_coordinator') {
+      if (!currentUser.department) return [];
+      const allowedStatuses = new Set([
+        'Assigned',
+        'In Progress',
+        'Resolved',
+        'Reopened',
+        'Closed',
+      ]);
       return complaints.filter(
-        (c) => c.assignedDepartment === currentUser.department
+        (c) =>
+          c.assignedDepartment === currentUser.department &&
+          allowedStatuses.has(c.status)
       );
     }
     return complaints;

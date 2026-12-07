@@ -121,7 +121,7 @@ export const UserProfilePage: React.FC = () => {
     >
       <div className="max-w-3xl mx-auto space-y-8">
         {/* 1. Top Identity Header */}
-        <section className="bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-7 flex items-center gap-5">
+        <section className="glass-panel rounded-xl p-7 flex items-center gap-5">
           <div className="w-14 h-14 rounded-xl bg-[#7C3AED]/10 text-[#7C3AED] border border-[#7C3AED]/25 flex items-center justify-center text-[18px] font-bold tracking-tight shrink-0">
             {initials}
           </div>
@@ -139,7 +139,7 @@ export const UserProfilePage: React.FC = () => {
         </section>
 
         {/* 2. Personal & Campus Information */}
-        <section className="bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-7">
+        <section className="glass-panel rounded-xl p-7">
           <div className="pb-4 mb-6 border-b border-[#E4E2EC] dark:border-[#262236]">
             <h3 className="font-display text-[16px] font-semibold tracking-[-0.03em] text-[#09070F] dark:text-white">
               Account Details
@@ -267,7 +267,7 @@ export const UserProfilePage: React.FC = () => {
         </section>
 
         {/* 3. Security & Session Management */}
-        <section className="bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-7">
+        <section className="glass-panel rounded-xl p-7">
           <div className="pb-4 border-b border-[#E4E2EC] dark:border-[#262236]">
             <h3 className="font-display text-[16px] font-semibold tracking-[-0.03em] text-[#09070F] dark:text-white">
               Security &amp; Session

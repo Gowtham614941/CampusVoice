@@ -176,7 +176,7 @@ export const MyComplaintsPage: React.FC = () => {
         </div>
 
         {/* Search Bar + Status Filter Pills */}
-        <section className="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col gap-3">
+        <section className="glass-panel rounded-xl p-4 sm:p-5 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-[18px] font-semibold tracking-[-0.36px]">
               Submitted Tickets ({filteredTickets.length})
@@ -299,7 +299,7 @@ export const MyComplaintsPage: React.FC = () => {
           {/* Right 5 Columns: Full 7-Stage Timestamped Detail & Verification View */}
           {activeTicket && (
             <div
-              className={`lg:col-span-5 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col ${
+              className={`lg:col-span-5 glass-panel rounded-xl overflow-hidden flex flex-col ${
                 mobileDetailOpen ? 'block' : 'hidden lg:flex'
               }`}
             >
@@ -496,7 +496,7 @@ export const MyComplaintsPage: React.FC = () => {
       {/* Edit Complaint Modal */}
       {editingTicket && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-xl bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-6 max-h-[90vh] overflow-y-auto space-y-5">
+          <div className="w-full max-w-xl glass-overlay rounded-xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between border-b border-[#E4E2EC] dark:border-[#262236] pb-3">
               <div>
                 <span className="font-mono text-[11px] font-semibold text-[#7C3AED] tabular-nums">
@@ -655,7 +655,7 @@ export const MyComplaintsPage: React.FC = () => {
       {/* Delete Confirmation Modal */}
       {deleteTargetId && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white dark:bg-[#09070F] border border-[#E4E2EC] dark:border-[#262236] p-6 space-y-4">
+          <div className="w-full max-w-md glass-overlay rounded-xl p-6 space-y-4">
             <h3 className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
               Delete Complaint
             </h3>

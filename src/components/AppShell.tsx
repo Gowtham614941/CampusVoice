@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   Sun,
   Moon,
@@ -15,6 +16,7 @@ import {
   ArrowUpRight,
   UserCheck,
   User,
+  Users,
 } from 'lucide-react';
 import { useCampusVoice, PageRoute } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from './CampusVoiceLogo';
@@ -80,6 +82,8 @@ export const AppShell: React.FC<AppShellProps> = ({
     feedback: 'Campus Service Ratings & Suggestions',
     'admin-dashboard': 'Institutional Analytics & Triage Overview',
     'complaint-management': 'Campus Complaint Triage & Resolution Queue',
+    'admin-feedback': 'Campus Service Feedback & Ratings',
+    'admin-users': 'Users, Roles & Department Assignments',
     profile: 'User Profile & Account Governance',
   };
 
@@ -134,48 +138,54 @@ export const AppShell: React.FC<AppShellProps> = ({
     page: PageRoute;
     tab?: 'analytics' | 'feedback';
     icon: React.FC<{ className?: string; strokeWidth?: number }>;
-  }[] = [
-    {
-      id: 'admin-analytics',
-      label: 'Analytics Overview',
-      shortLabel: 'Analytics',
-      page: 'admin-dashboard',
-      tab: 'analytics',
-      icon: BarChart3,
-    },
-    {
-      id: 'all-complaints',
-      label:
-        currentUser.role === 'Department Coordinator'
-          ? 'Department Queue'
-          : 'All Complaints',
-      shortLabel: 'Triage',
-      page: 'complaint-management',
-      icon: ClipboardList,
-    },
-    {
-      id: 'admin-feedback',
-      label: 'Student Feedback',
-      shortLabel: 'Feedback',
-      page: 'admin-dashboard',
-      tab: 'feedback',
-      icon: MessageSquare,
-    },
-    {
-      id: 'student-view',
-      label: 'Student Portal',
-      shortLabel: 'Student',
-      page: 'student-dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      id: 'user-profile',
-      label: 'Profile',
-      shortLabel: 'Profile',
-      page: 'profile',
-      icon: User,
-    },
-  ];
+  }[] =
+    currentUser.dbRole === 'department_coordinator'
+      ? [
+          {
+            id: 'dept-queue',
+            label: 'Department Queue',
+            shortLabel: 'Queue',
+            page: 'complaint-management',
+            icon: ClipboardList,
+          },
+          {
+            id: 'dept-feedback',
+            label: 'Department Feedback',
+            shortLabel: 'Feedback',
+            page: 'admin-feedback',
+            icon: MessageSquare,
+          },
+        ]
+      : [
+          {
+            id: 'admin-overview',
+            label: 'Overview',
+            shortLabel: 'Overview',
+            page: 'admin-dashboard',
+            icon: BarChart3,
+          },
+          {
+            id: 'admin-queue',
+            label: 'Complaint Queue',
+            shortLabel: 'Queue',
+            page: 'complaint-management',
+            icon: ClipboardList,
+          },
+          {
+            id: 'admin-feedback',
+            label: 'Campus Feedback',
+            shortLabel: 'Feedback',
+            page: 'admin-feedback',
+            icon: MessageSquare,
+          },
+          {
+            id: 'admin-users',
+            label: 'Users & Roles',
+            shortLabel: 'Users',
+            page: 'admin-users',
+            icon: Users,
+          },
+        ];
 
   const handleNotificationClick = (notif: { id: string; ticketId: string }) => {
     markNotificationRead(notif.id);
@@ -190,9 +200,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white flex flex-col overflow-x-hidden transition-colors duration-150">
-      {/* TOP NAVBAR (Moved from left sidebar to top header) */}
-      <header className="sticky top-0 z-30 bg-white dark:bg-[#13111C] border-b border-[#E4E2EC] dark:border-[#262236]">
+    <div className="min-h-screen bg-transparent text-[#09070F] dark:text-white flex flex-col overflow-x-hidden transition-colors duration-200">
+      {/* TOP NAVBAR */}
+      <header className="sticky top-0 z-30 bg-white/65 dark:bg-[#09070F]/65 backdrop-blur-xl backdrop-saturate-[180%] border-b border-[#E4E2EC]/75 dark:border-white/[0.08]">
         <div className="max-w-[1440px] w-full mx-auto h-16 px-4 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Brand Lockup + Role Context Pill */}
           <div className="flex items-center gap-4 shrink-0">
@@ -205,19 +215,20 @@ export const AppShell: React.FC<AppShellProps> = ({
               <CampusVoiceLogo />
             </button>
 
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#09070F] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#524F63] dark:text-[#9A96AD]">
-              <span>{isAdminOrCoord ? 'Admin Workspace' : 'Student Portal'}</span>
-              {currentUser.role === 'Department Coordinator' && currentUser.department && (
-                <span className="text-[#7C3AED] dark:text-[#A78BFA]">
-                  • {currentUser.department}
-                </span>
-              )}
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#09070F] font-ui text-[11px] font-semibold uppercase tracking-[0.06em] text-[#524F63] dark:text-[#9A96AD]">
+              <span>
+                {currentUser.dbRole === 'admin'
+                  ? 'College Administration'
+                  : currentUser.dbRole === 'department_coordinator'
+                  ? `Coordinator · ${currentUser.department || 'Unassigned'}`
+                  : 'Student Portal'}
+              </span>
             </span>
           </div>
 
-          {/* Center: Top Navigation Links */}
+          {/* Center: Top Navigation Links (Liquid Glass Capsule) */}
           <nav
-            className="hidden lg:flex items-center gap-1 bg-[#F7F6FA] dark:bg-[#09070F] p-1 rounded-full border border-[#E4E2EC] dark:border-[#262236]"
+            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
             aria-label="Primary Top Navigation"
           >
             {!isAdminOrCoord
@@ -229,14 +240,21 @@ export const AppShell: React.FC<AppShellProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => navigate(item.id)}
-                      className={`h-8 px-3.5 rounded-full flex items-center gap-2 text-[12px] font-medium transition-colors duration-150 whitespace-nowrap ${
+                      className={`relative px-4 py-2 rounded-full flex items-center gap-2 text-[12px] font-ui transition-colors duration-150 whitespace-nowrap ${
                         isActive
-                          ? 'bg-[#7C3AED] text-white'
-                          : 'text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white'
+                          ? 'text-white font-semibold'
+                          : 'font-medium text-[#524F63] hover:text-[#09070F] dark:text-white/70 dark:hover:text-white'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                      <span>{item.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="active-nav-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[#7C3AED] border border-[#A78BFA]/45 shadow-[0_4px_14px_-2px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.38)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      <span className="relative z-10">{item.label}</span>
                     </button>
                   );
                 })
@@ -253,55 +271,68 @@ export const AppShell: React.FC<AppShellProps> = ({
                         if (item.tab) setAdminActiveTab(item.tab);
                         navigate(item.page);
                       }}
-                      className={`h-8 px-3.5 rounded-full flex items-center gap-2 text-[12px] font-medium transition-colors duration-150 whitespace-nowrap ${
+                      className={`relative px-4 py-2 rounded-full flex items-center gap-2 text-[12px] font-ui transition-colors duration-150 whitespace-nowrap ${
                         isActive
-                          ? 'bg-[#7C3AED] text-white'
-                          : 'text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white'
+                          ? 'text-white font-semibold'
+                          : 'font-medium text-[#524F63] hover:text-[#09070F] dark:text-white/70 dark:hover:text-white'
                       }`}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
-                      <span>{item.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="active-nav-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[#7C3AED] border border-[#A78BFA]/45 shadow-[0_4px_14px_-2px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.38)]"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      <span className="relative z-10">{item.label}</span>
                     </button>
                   );
                 })}
           </nav>
 
-          {/* Right: Theme Toggle, Notification Bell, Primary CTA & User Sign Out */}
+          {/* Right: Hairline Separator, Theme Toggle, Notification Bell, Primary CTA & User Sign Out */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0" ref={bellRef}>
+            <span
+              aria-hidden="true"
+              className="hidden lg:block w-[1px] h-5 bg-[#09070F]/10 dark:bg-white/15 mx-1.5"
+            />
 
-            {/* Circular Sun/Moon Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle Light and Dark Mode"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
-            >
-              {theme === 'dark' ? (
-                <Sun className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
-              ) : (
-                <Moon className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
-              )}
-            </button>
-
-            {/* Live Notification Bell with Unread Counter Badge */}
-            <div className="relative">
+            {/* Liquid Glass Utility Capsule */}
+            <div className="flex items-center gap-1.5 p-1.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]">
+              {/* Circular Sun/Moon Theme Toggle Button */}
               <button
                 type="button"
-                onClick={() => setBellOpen((prev) => !prev)}
-                aria-label={`${unreadCount} unread notifications`}
-                className="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#09070F] text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors duration-150"
+                onClick={toggleTheme}
+                aria-label="Toggle Light and Dark Mode"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#09070F]/[0.08] dark:border-white/[0.12] bg-white/60 dark:bg-white/[0.06] backdrop-blur-md text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
               >
-                <Bell className="w-4 h-4" strokeWidth={1.5} />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-semibold tabular-nums flex items-center justify-center">
-                    {unreadCount}
-                  </span>
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
+                ) : (
+                  <Moon className="w-4 h-4 transition-transform duration-300 rotate-0" strokeWidth={1.5} />
                 )}
               </button>
 
+              {/* Live Notification Bell with Unread Counter Badge */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setBellOpen((prev) => !prev)}
+                  aria-label={`${unreadCount} unread notifications`}
+                  className="relative inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#09070F]/[0.08] dark:border-white/[0.12] bg-white/60 dark:bg-white/[0.06] backdrop-blur-md text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors duration-150"
+                >
+                  <Bell className="w-4 h-4" strokeWidth={1.5} />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-semibold tabular-nums flex items-center justify-center">
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
               {/* Notification Bell Dropdown Panel */}
               {bellOpen && (
-                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] bg-white dark:bg-[#13111C] border border-[#E4E2EC] dark:border-[#262236] z-50">
+                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] glass-overlay rounded-xl z-50 overflow-hidden animate-fadeIn origin-top-right">
                   <div className="px-4 py-3 border-b border-[#E4E2EC] dark:border-[#262236] flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#09070F] dark:text-white">
@@ -356,23 +387,14 @@ export const AppShell: React.FC<AppShellProps> = ({
               )}
             </div>
 
-            {/* Primary Header CTA */}
-            {!isAdminOrCoord ? (
+            {/* Primary Header CTA (Student / Faculty only) */}
+            {!isAdminOrCoord && (
               <button
                 type="button"
                 onClick={() => navigate('submit-complaint')}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-full bg-[#09070F] dark:bg-white text-white dark:text-[#09070F] text-[12px] font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 sm:px-4 rounded-full bg-[#09070F] dark:bg-white text-white dark:text-[#09070F] text-[12px] font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 shadow-[0_4px_12px_-2px_rgba(9,7,15,0.2)]"
               >
                 <span>+ Raise Complaint</span>
-                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => navigate('complaint-management')}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12px] font-medium transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Triage Queue</span>
                 <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
               </button>
             )}
@@ -383,15 +405,16 @@ export const AppShell: React.FC<AppShellProps> = ({
               onClick={logout}
               title={`Signed in as ${currentUser.name} (${currentUser.role}) — Click to Sign Out`}
               aria-label="Sign Out"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#09070F] text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white hover:border-[#7C3AED] transition-colors"
+              className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#09070F]/[0.08] dark:border-white/[0.12] bg-white/60 dark:bg-white/[0.06] backdrop-blur-md text-[#524F63] dark:text-[#9A96AD] hover:text-[#09070F] dark:hover:text-white hover:border-[#7C3AED] transition-colors"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.5} />
             </button>
+            </div>
           </div>
         </div>
 
         {/* Sub-Header Bar with Page Kicker, Page Title & Active User Badge */}
-        <div className="border-t border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#09070F]/60">
+        <div className="border-t border-[#E4E2EC]/70 dark:border-white/[0.08] bg-white/40 dark:bg-white/[0.02] backdrop-blur-md">
           <div className="max-w-[1440px] w-full mx-auto px-4 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {resolvedKicker && (
@@ -435,7 +458,10 @@ export const AppShell: React.FC<AppShellProps> = ({
       </header>
 
       {/* MAIN PAGE CONTENT */}
-      <main className="flex-1 min-w-0 px-4 py-5 pb-24 lg:px-8 lg:py-8 lg:pb-10 max-w-[1440px] w-full mx-auto">
+      <main
+        key={currentPage}
+        className="flex-1 min-w-0 px-4 py-5 pb-24 lg:px-8 lg:py-8 lg:pb-10 max-w-[1440px] w-full mx-auto animate-pageEnter"
+      >
         {children}
       </main>
 
@@ -453,7 +479,13 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* MOBILE FIXED BOTTOM NAVIGATION BAR (< 1024px, 44px minimum tap targets) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-[#13111C] border-t border-[#E4E2EC] dark:border-[#262236] px-2 py-1 grid grid-cols-5 gap-1"
+        className={`lg:hidden fixed bottom-2 inset-x-3 z-30 glass-overlay rounded-full px-2 py-1.5 grid gap-1 ${
+          !isAdminOrCoord
+            ? 'grid-cols-5'
+            : currentUser.dbRole === 'department_coordinator'
+            ? 'grid-cols-2'
+            : 'grid-cols-4'
+        }`}
       >
         {!isAdminOrCoord
           ? studentNavItems.map((item) => {

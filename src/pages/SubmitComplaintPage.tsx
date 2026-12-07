@@ -135,7 +135,7 @@ export const SubmitComplaintPage: React.FC = () => {
         {/* Submit Complaint Card (740px) */}
         <section
           aria-label="Submit Complaint Form"
-          className="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col"
+          className="w-full max-w-3xl glass-panel rounded-xl overflow-hidden flex flex-col"
         >
           {submittedTicketId ? (
             <div className="p-8 sm:p-10 flex flex-col items-center text-center gap-5 animate-fadeIn">
@@ -266,7 +266,7 @@ export const SubmitComplaintPage: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Block B 2nd Floor Wi-Fi Access Point Offline"
-                className="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none"
+                className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
               />
             </div>
 
@@ -282,7 +282,7 @@ export const SubmitComplaintPage: React.FC = () => {
                   id="cv-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
                 >
                   {COMPLAINT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -305,7 +305,7 @@ export const SubmitComplaintPage: React.FC = () => {
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g., Academic Block B, 2nd Floor"
-                  className="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -365,7 +365,7 @@ export const SubmitComplaintPage: React.FC = () => {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe when the issue started and how it affects students..."
-                className="w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 py-2 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none"
+                className="w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 py-2 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
               />
             </div>
 
@@ -381,7 +381,7 @@ export const SubmitComplaintPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="border border-dashed border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas p-4 flex items-center justify-center gap-2 text-center hover:border-light-primary transition-colors"
+                className="rounded-lg border border-dashed border-[#09070F]/[0.15] dark:border-white/[0.16] bg-white/40 dark:bg-white/[0.03] backdrop-blur-md p-4 flex items-center justify-center gap-2 text-center hover:border-light-primary transition-colors"
               >
                 <Upload
                   className="w-5 h-5 text-light-on-surface-muted dark:text-dark-on-surface-muted"
@@ -429,7 +429,7 @@ export const SubmitComplaintPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('student-dashboard')}
-                className="h-10 px-6 rounded-full border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface text-[12px] font-medium"
+                className="h-10 px-6 rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.05] backdrop-blur-md text-[12px] font-medium hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all duration-150 ease-out"
               >
                 Cancel
               </button>
@@ -450,7 +450,7 @@ export const SubmitComplaintPage: React.FC = () => {
         <section
           id="campus-feedback"
           aria-label="Campus Feedback"
-          className="w-full max-w-[740px] bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-6 flex flex-col gap-4"
+          className="w-full max-w-3xl glass-panel rounded-xl p-6 sm:p-7 flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
             <div className="flex flex-col gap-1">

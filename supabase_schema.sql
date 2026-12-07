@@ -376,6 +376,11 @@ CREATE POLICY "Admins can view all profiles"
   ON public.profiles FOR SELECT
   USING (public.current_user_role() = 'admin');
 
+CREATE POLICY "Admins can update user roles and departments"
+  ON public.profiles FOR UPDATE
+  USING (public.current_user_role() = 'admin')
+  WITH CHECK (public.current_user_role() = 'admin');
+
 CREATE POLICY "Users can update own non-role profile fields"
   ON public.profiles FOR UPDATE
   USING (auth.uid() = id)

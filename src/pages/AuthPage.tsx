@@ -70,12 +70,12 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-150 flex flex-col justify-between px-4 md:px-12 py-6 gap-8">
+    <div className="min-h-screen bg-transparent text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-200 flex flex-col justify-between px-4 md:px-12 py-6 gap-8">
       {/* Top-Center Floating Pill Navbar (Stitch Screen 2) */}
       <header className="flex justify-center">
         <nav
           aria-label="Authentication navigation"
-          className="inline-flex items-center justify-between gap-4 md:gap-8 h-12 px-2.5 pl-4 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle"
+          className="inline-flex items-center justify-between gap-4 md:gap-8 h-12 px-2.5 pl-4 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
         >
           <button
             type="button"
