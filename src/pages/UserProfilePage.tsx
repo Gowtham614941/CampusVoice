@@ -349,7 +349,43 @@ export const UserProfilePage: React.FC = () => {
               )}
             </div>
 
-            {/* Row 2: Password */}
+            {/* Row 2: Email Notifications */}
+            <div className="py-5 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[14px] font-medium text-[#09070F] dark:text-white">
+                  Email Notifications
+                </p>
+                <p className="text-[13px] text-[#524F63] dark:text-[#9A96AD] mt-0.5">
+                  Receive email alerts when your ticket is assigned, replied to, or resolved
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={currentUser.emailAlertsEnabled ?? true}
+                aria-label="Toggle Email Notifications"
+                onClick={() =>
+                  updateUserProfile({
+                    emailAlertsEnabled: !(currentUser.emailAlertsEnabled ?? true),
+                  })
+                }
+                className={`relative inline-flex w-11 h-6 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
+                  currentUser.emailAlertsEnabled ?? true
+                    ? 'bg-[#7C3AED]'
+                    : 'bg-[#D4D0E0] dark:bg-[#262236]'
+                }`}
+              >
+                <span
+                  className={`absolute top-1 left-1 w-4 h-4 rounded-full bg-white transition-transform duration-200 ease-out ${
+                    currentUser.emailAlertsEnabled ?? true
+                      ? 'translate-x-5'
+                      : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Row 3: Password */}
             <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-[14px] font-medium text-[#09070F] dark:text-white">

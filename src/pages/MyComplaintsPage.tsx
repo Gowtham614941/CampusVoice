@@ -18,6 +18,8 @@ import {
 import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
+import { TicketDiscussion } from '../components/TicketDiscussion';
+import { getTargetCountdown } from '../utils/countdown';
 import {
   COMPLAINT_STATUSES,
   COMPLAINT_CATEGORIES,
@@ -380,6 +382,27 @@ export const MyComplaintsPage: React.FC = () => {
                     <span className="truncate">{activeTicket.assignedDepartment}</span>
                   </div>
                 </div>
+                {(() => {
+                  const countdown = getTargetCountdown(
+                    activeTicket.targetResolutionAt,
+                    activeTicket.status
+                  );
+                  if (!countdown) return null;
+                  return (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full border text-[11px] font-semibold tabular-nums ${countdown.toneClass}`}
+                      >
+                        {countdown.label}
+                      </span>
+                      {activeTicket.targetNote && (
+                        <span className="text-[11px] text-[#524F63] dark:text-[#9A96AD]">
+                          {activeTicket.targetNote}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {activeTicket.photoUrl && (
                   <img
@@ -488,6 +511,13 @@ export const MyComplaintsPage: React.FC = () => {
                     )}
                   </div>
                 )}
+
+                <TicketDiscussion
+                  complaintId={activeTicket.id}
+                  ticketId={activeTicket.ticketId}
+                  title={activeTicket.title}
+                  isAnonymous={activeTicket.isAnonymous}
+                />
               </div>
             </div>
           )}

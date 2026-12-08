@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   role public.user_role NOT NULL DEFAULT 'student',
   department TEXT,
   meta TEXT,
+  email_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -70,6 +71,10 @@ CREATE TABLE IF NOT EXISTS public.complaints (
   submitter_email TEXT,
   submitter_role TEXT NOT NULL DEFAULT 'Student',
   is_anonymous BOOLEAN NOT NULL DEFAULT FALSE,
+  is_public BOOLEAN NOT NULL DEFAULT FALSE,
+  upvotes_count INTEGER NOT NULL DEFAULT 0,
+  target_resolution_at TIMESTAMPTZ,
+  target_note TEXT NOT NULL DEFAULT '',
   title TEXT NOT NULL,
   category TEXT NOT NULL,
   location TEXT NOT NULL,
@@ -121,6 +126,27 @@ CREATE TABLE IF NOT EXISTS public.notifications (
   title TEXT NOT NULL,
   message TEXT NOT NULL,
   is_read BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4.7 Public Complaint Upvotes
+CREATE TABLE IF NOT EXISTS public.complaint_upvotes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  complaint_id UUID NOT NULL REFERENCES public.complaints(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (complaint_id, user_id)
+);
+
+-- 4.8 Two-Way Complaint Discussion Comments
+CREATE TABLE IF NOT EXISTS public.complaint_comments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  complaint_id UUID NOT NULL REFERENCES public.complaints(id) ON DELETE CASCADE,
+  sender_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+  sender_role TEXT NOT NULL,
+  sender_label TEXT NOT NULL,
+  message TEXT NOT NULL,
+  attachment_url TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -245,7 +271,8 @@ CREATE OR REPLACE FUNCTION public.submit_complaint(
   p_urgency public.complaint_urgency,
   p_description TEXT,
   p_is_anonymous BOOLEAN,
-  p_photo_url TEXT DEFAULT NULL
+  p_photo_url TEXT DEFAULT NULL,
+  p_is_public BOOLEAN DEFAULT FALSE
 )
 RETURNS TABLE (id UUID, ticket_id TEXT)
 LANGUAGE plpgsql
@@ -280,6 +307,7 @@ BEGIN
     submitter_email,
     submitter_role,
     is_anonymous,
+    is_public,
     title,
     category,
     location,
@@ -295,6 +323,7 @@ BEGIN
     CASE WHEN p_is_anonymous THEN NULL ELSE v_profile.email END,
     CASE WHEN p_is_anonymous THEN 'Anonymous' ELSE v_display_role END,
     p_is_anonymous,
+    COALESCE(p_is_public, FALSE),
     p_title,
     p_category,
     p_location,
@@ -333,8 +362,37 @@ BEGIN
 END;
 $$;
 
+-- 6.7 Sync upvotes_count on public.complaints
+CREATE OR REPLACE FUNCTION public.sync_complaint_upvotes_count()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    UPDATE public.complaints
+    SET upvotes_count = upvotes_count + 1
+    WHERE id = NEW.complaint_id;
+    RETURN NEW;
+  ELSIF TG_OP = 'DELETE' THEN
+    UPDATE public.complaints
+    SET upvotes_count = GREATEST(upvotes_count - 1, 0)
+    WHERE id = OLD.complaint_id;
+    RETURN OLD;
+  END IF;
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_sync_complaint_upvotes ON public.complaint_upvotes;
+CREATE TRIGGER trg_sync_complaint_upvotes
+  AFTER INSERT OR DELETE ON public.complaint_upvotes
+  FOR EACH ROW
+  EXECUTE FUNCTION public.sync_complaint_upvotes_count();
+
 -- 7. SECURE MASKED VIEW FOR ANONYMITY
--- Masks user_id, submitter_name, and submitter_email whenever is_anonymous = true
+-- Masks user_id, submitter_name, and submitter_email whenever is_anonymous = true or is_public = true
 CREATE OR REPLACE VIEW public.complaints_masked
 WITH (security_invoker = true) AS
 SELECT
@@ -345,6 +403,10 @@ SELECT
   CASE WHEN c.is_anonymous THEN NULL ELSE c.submitter_email END AS submitter_email,
   CASE WHEN c.is_anonymous THEN 'Anonymous' ELSE c.submitter_role END AS submitter_role,
   c.is_anonymous,
+  c.is_public,
+  c.upvotes_count,
+  c.target_resolution_at,
+  c.target_note,
   c.title,
   c.category,
   c.location,
@@ -366,6 +428,8 @@ ALTER TABLE public.complaint_authors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.complaint_status_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.complaint_upvotes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.complaint_comments ENABLE ROW LEVEL SECURITY;
 
 -- 8.1 Profiles Policies
 CREATE POLICY "Users can view own profile"
@@ -516,6 +580,43 @@ CREATE POLICY "Authenticated users can insert notifications"
 CREATE POLICY "Users can update own notifications"
   ON public.notifications FOR UPDATE
   USING (user_id = auth.uid() OR user_id IS NULL);
+
+CREATE POLICY "Authenticated users can view public complaints"
+  ON public.complaints FOR SELECT
+  USING (is_public = TRUE AND auth.uid() IS NOT NULL);
+
+-- 8.7 Complaint Upvotes Policies
+CREATE POLICY "Authenticated users can view upvotes"
+  ON public.complaint_upvotes FOR SELECT
+  USING (auth.uid() IS NOT NULL);
+
+CREATE POLICY "Users can insert own upvote"
+  ON public.complaint_upvotes FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own upvote"
+  ON public.complaint_upvotes FOR DELETE
+  USING (auth.uid() = user_id);
+
+-- 8.8 Complaint Comments Policies
+CREATE POLICY "Users can view comments on visible complaints"
+  ON public.complaint_comments FOR SELECT
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.complaints c
+      WHERE c.id = complaint_comments.complaint_id
+    )
+  );
+
+CREATE POLICY "Authenticated users can insert comments on visible complaints"
+  ON public.complaint_comments FOR INSERT
+  WITH CHECK (
+    auth.uid() IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM public.complaints c
+      WHERE c.id = complaint_comments.complaint_id
+    )
+  );
 
 -- 9. STORAGE BUCKET & POLICIES
 INSERT INTO storage.buckets (id, name, public)

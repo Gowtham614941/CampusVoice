@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Shield, X, ArrowRight, Lock } from 'lucide-react';
+import { Search, Shield, X, ArrowRight, Lock, ThumbsUp, AlertTriangle, Clock } from 'lucide-react';
 import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
+import { TicketDiscussion } from '../components/TicketDiscussion';
+import { getTargetCountdown } from '../utils/countdown';
 import {
   COMPLAINT_CATEGORIES,
   CAMPUS_DEPARTMENTS,
@@ -24,6 +26,7 @@ export const ComplaintManagementPage: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [urgencyFilter, setUrgencyFilter] = useState('All');
   const [departmentFilter, setDepartmentFilter] = useState('All');
+  const [onlyOverdue, setOnlyOverdue] = useState(false);
 
   const isCoordinator = currentUser?.dbRole === 'department_coordinator';
   const isAdmin = currentUser?.dbRole === 'admin';
@@ -64,13 +67,17 @@ export const ComplaintManagementPage: React.FC = () => {
       !isAdmin ||
       departmentFilter === 'All' ||
       t.assignedDepartment === departmentFilter;
+    const matchesOverdue =
+      !onlyOverdue ||
+      Boolean(getTargetCountdown(t.targetResolutionAt, t.status)?.isOverdue);
 
     return (
       matchesSearch &&
       matchesStatus &&
       matchesCategory &&
       matchesUrgency &&
-      matchesDept
+      matchesDept &&
+      matchesOverdue
     );
   });
 
@@ -81,14 +88,39 @@ export const ComplaintManagementPage: React.FC = () => {
   const [drawerStatus, setDrawerStatus] =
     useState<Complaint['status']>('Assigned');
   const [drawerNote, setDrawerNote] = useState('');
+  const [targetResolutionAt, setTargetResolutionAt] = useState<string>('');
+  const [targetNote, setTargetNote] = useState('');
+  const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
+  const customDateInputRef = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (activeTicket) {
       setDrawerDept(activeTicket.assignedDepartment || 'Unassigned');
       setDrawerStatus(activeTicket.status);
       setDrawerNote(activeTicket.resolutionNote || '');
+      setTargetResolutionAt(
+        activeTicket.targetResolutionAt
+          ? new Date(activeTicket.targetResolutionAt).toISOString().slice(0, 16)
+          : ''
+      );
+      setTargetNote(activeTicket.targetNote || '');
+      setSelectedPreset(activeTicket.targetResolutionAt ? 'custom' : null);
     }
   }, [activeTicket]);
+
+  const applyPresetHours = (hours: number, label: string) => {
+    const dt = new Date(Date.now() + hours * 60 * 60 * 1000);
+    setTargetResolutionAt(dt.toISOString().slice(0, 16));
+    setSelectedPreset(label);
+  };
+
+  const coordinatorChangedTarget =
+    isCoordinator &&
+    activeTicket !== null &&
+    targetResolutionAt !==
+      (activeTicket.targetResolutionAt
+        ? new Date(activeTicket.targetResolutionAt).toISOString().slice(0, 16)
+        : '');
 
   const isCoordinatorLocked =
     isCoordinator &&
@@ -111,10 +143,15 @@ export const ComplaintManagementPage: React.FC = () => {
     if (!activeTicket) return;
     if (isCoordinatorLocked) return;
     if (drawerStatus === 'Resolved' && !drawerNote.trim()) return;
+    if (coordinatorChangedTarget && !targetNote.trim()) return;
     await updateComplaintByAdmin(activeTicket.ticketId, {
       status: drawerStatus,
       assignedDepartment: isAdmin ? drawerDept : activeTicket.assignedDepartment,
       resolutionNote: drawerNote,
+      targetResolutionAt: targetResolutionAt
+        ? new Date(targetResolutionAt).toISOString()
+        : null,
+      targetNote: targetNote.trim(),
     });
   };
 
@@ -194,6 +231,18 @@ export const ComplaintManagementPage: React.FC = () => {
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setOnlyOverdue((p) => !p)}
+              className={`px-3.5 py-1.5 rounded-full text-[12px] font-ui font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98] ${
+                onlyOverdue
+                  ? 'bg-rose-600 text-white font-semibold'
+                  : 'bg-white/55 dark:bg-white/[0.04] border border-[#09070F]/[0.08] dark:border-white/[0.12] text-[#524F63] dark:text-[#9A96AD] hover:border-rose-500/60 hover:text-rose-600'
+              }`}
+            >
+              <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Overdue</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
@@ -311,7 +360,15 @@ export const ComplaintManagementPage: React.FC = () => {
                           }`}
                         >
                           <td className="py-3.5 px-4 font-mono tabular-nums font-semibold text-[#7C3AED] whitespace-nowrap">
-                            {t.ticketId}
+                            <div className="flex items-center gap-2">
+                              <span>{t.ticketId}</span>
+                              {(t.upvotesCount || 0) > 0 && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#7C3AED]/15 text-[#7C3AED] text-[10px] font-semibold">
+                                  <ThumbsUp className="w-2.5 h-2.5" strokeWidth={1.5} />
+                                  <span>{t.upvotesCount}</span>
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4 min-w-[200px]">
                             <p className="font-medium text-[#09070F] dark:text-white truncate max-w-[260px]">
@@ -340,7 +397,23 @@ export const ComplaintManagementPage: React.FC = () => {
                             </td>
                           )}
                           <td className="py-3.5 px-4">
-                            <StatusPill status={t.status} />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <StatusPill status={t.status} />
+                              {(() => {
+                                const cd = getTargetCountdown(
+                                  t.targetResolutionAt,
+                                  t.status
+                                );
+                                if (!cd) return null;
+                                return (
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold tabular-nums ${cd.toneClass}`}
+                                  >
+                                    {cd.label}
+                                  </span>
+                                );
+                              })()}
+                            </div>
                           </td>
                           <td className="py-3.5 px-4 font-mono tabular-nums text-[11px] text-[#524F63] dark:text-[#9A96AD] whitespace-nowrap">
                             {t.createdAt}
@@ -515,6 +588,74 @@ export const ComplaintManagementPage: React.FC = () => {
                     </select>
                   </div>
 
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-ui text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD] inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#7C3AED]" strokeWidth={1.5} />
+                      <span>Target Resolution Timeframe</span>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { label: '24 Hours', hours: 24 },
+                        { label: '48 Hours', hours: 48 },
+                        { label: '3 Days', hours: 72 },
+                        { label: '7 Days', hours: 168 },
+                      ].map((p) => (
+                        <button
+                          key={p.label}
+                          type="button"
+                          disabled={isCoordinatorLocked}
+                          onClick={() => applyPresetHours(p.hours, p.label)}
+                          className={`px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                            selectedPreset === p.label
+                              ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                              : 'border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] hover:border-[#7C3AED] hover:text-[#7C3AED]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        disabled={isCoordinatorLocked}
+                        onClick={() => {
+                          setSelectedPreset('custom');
+                          customDateInputRef.current?.focus();
+                          customDateInputRef.current?.showPicker?.();
+                        }}
+                        className={`px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors disabled:opacity-50 ${
+                          selectedPreset === 'custom'
+                            ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                            : 'border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] hover:border-[#7C3AED] hover:text-[#7C3AED]'
+                        }`}
+                      >
+                        Custom Date &amp; Time
+                      </button>
+                    </div>
+                    <input
+                      ref={customDateInputRef}
+                      type="datetime-local"
+                      disabled={isCoordinatorLocked}
+                      value={targetResolutionAt}
+                      onChange={(e) => {
+                        setTargetResolutionAt(e.target.value);
+                        setSelectedPreset('custom');
+                      }}
+                      className="h-10 w-full rounded-xl glass-panel px-3 text-[12px] text-[#09070F] dark:text-white [color-scheme:light] dark:[color-scheme:dark] focus:outline-none focus:border-[#7C3AED] transition-colors disabled:opacity-60"
+                    />
+                    <input
+                      type="text"
+                      disabled={isCoordinatorLocked}
+                      value={targetNote}
+                      onChange={(e) => setTargetNote(e.target.value)}
+                      placeholder={
+                        coordinatorChangedTarget
+                          ? 'Reason for deadline change (required)...'
+                          : 'Optional timeframe note (e.g., Awaiting router delivery)'
+                      }
+                      className="h-9 rounded-xl border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] px-3 text-[12px] disabled:opacity-60"
+                    />
+                  </div>
+
                   <div className="flex flex-col gap-1">
                     <label
                       htmlFor="inspector-note"
@@ -542,13 +683,23 @@ export const ComplaintManagementPage: React.FC = () => {
                 {!isCoordinatorLocked && (
                   <button
                     type="button"
-                    disabled={drawerStatus === 'Resolved' && !drawerNote.trim()}
+                    disabled={
+                      (drawerStatus === 'Resolved' && !drawerNote.trim()) ||
+                      (coordinatorChangedTarget && !targetNote.trim())
+                    }
                     onClick={handleSaveDrawer}
                     className="h-10 w-full rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Save &amp; Notify Student
                   </button>
                 )}
+
+                <TicketDiscussion
+                  complaintId={activeTicket.id}
+                  ticketId={activeTicket.ticketId}
+                  title={activeTicket.title}
+                  isAnonymous={activeTicket.isAnonymous}
+                />
               </>
             )}
           </aside>

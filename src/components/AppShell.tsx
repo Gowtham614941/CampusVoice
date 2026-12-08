@@ -18,6 +18,7 @@ import {
   UserCheck,
   User,
   Users,
+  Globe,
 } from 'lucide-react';
 import { useCampusVoice, PageRoute } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from './CampusVoiceLogo';
@@ -127,7 +128,8 @@ export const AppShell: React.FC<AppShellProps> = ({
     auth: 'Institutional Authentication',
     'student-dashboard': 'Student Grievance & Feedback Dashboard',
     'submit-complaint': 'Submit a Campus Complaint',
-    'my-complaints': 'My Submitted Complaints & Live Timeline',
+    'campus-board': 'Public Campus Issue Board',
+    'my-complaints': 'My Submitted Complaints & Timeline',
     feedback: 'Campus Service Ratings & Suggestions',
     'admin-dashboard': 'Institutional Analytics & Triage Overview',
     'complaint-management': 'Campus Complaint Triage & Resolution Queue',
@@ -161,6 +163,12 @@ export const AppShell: React.FC<AppShellProps> = ({
       icon: PlusCircle,
     },
     {
+      id: 'campus-board',
+      label: 'Campus Issues',
+      shortLabel: 'Issues',
+      icon: Globe,
+    },
+    {
       id: 'my-complaints',
       label: 'My Complaints',
       shortLabel: 'Tickets',
@@ -171,12 +179,6 @@ export const AppShell: React.FC<AppShellProps> = ({
       label: 'Feedback',
       shortLabel: 'Feedback',
       icon: MessageSquare,
-    },
-    {
-      id: 'profile',
-      label: 'Profile',
-      shortLabel: 'Profile',
-      icon: User,
     },
   ];
 

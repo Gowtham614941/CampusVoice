@@ -6,27 +6,83 @@ import {
   Cell,
   Tooltip,
 } from 'recharts';
-import { ArrowRight, Clock, BarChart3 } from 'lucide-react';
+import { ArrowRight, Clock, BarChart3, Download, FileText, AlertTriangle } from 'lucide-react';
 import { useCampusVoice } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
 import { COMPLAINT_CATEGORIES } from '../services/campusVoiceApi.js';
 import { useCountUp } from '../hooks/useCountUp';
+import { getTargetCountdown } from '../utils/countdown';
 
 export const AdminDashboardPage: React.FC = () => {
   const { visibleComplaints, navigate, isLoadingData } = useCampusVoice();
+  const [onlyOverdue, setOnlyOverdue] = React.useState(false);
 
-  const totalCount = visibleComplaints.length;
-  const activeBacklogCount = visibleComplaints.filter((c) =>
+  const overdueTickets = visibleComplaints.filter((c) => {
+    const info = getTargetCountdown(c.targetResolutionAt, c.status);
+    return Boolean(info?.isOverdue);
+  });
+
+  const scopedComplaints = onlyOverdue ? overdueTickets : visibleComplaints;
+
+  const totalCount = scopedComplaints.length;
+  const activeBacklogCount = scopedComplaints.filter((c) =>
     ['Submitted', 'In Review', 'Assigned', 'In Progress', 'Reopened'].includes(
       c.status
     )
   ).length;
-  const resolvedClosedCount = visibleComplaints.filter(
+  const resolvedClosedCount = scopedComplaints.filter(
     (c) => c.status === 'Resolved' || c.status === 'Closed'
   ).length;
   const resolutionRate =
     totalCount > 0 ? Math.round((resolvedClosedCount / totalCount) * 100) : 0;
+
+  const handleExportCsv = () => {
+    const headers = [
+      'Ticket ID',
+      'Title',
+      'Category',
+      'Department',
+      'Urgency',
+      'Status',
+      'Upvotes',
+      'Submitted Date',
+      'Target Deadline',
+      'Resolved Date',
+    ];
+    const escapeCell = (val: string | number) =>
+      `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const rows = scopedComplaints.map((c) => [
+      c.ticketId,
+      c.title,
+      c.category,
+      c.assignedDepartment,
+      c.urgency,
+      c.status,
+      c.upvotesCount || 0,
+      c.createdAt,
+      c.targetResolutionAt || '',
+      c.status === 'Resolved' || c.status === 'Closed' ? c.updatedAt : '',
+    ]);
+
+    const csv = [
+      headers.map(escapeCell).join(','),
+      ...rows.map((r) => r.map(escapeCell).join(',')),
+    ].join('\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `campusvoice-grievances-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportPdf = () => {
+    window.print();
+  };
 
   const animTotal = useCountUp(totalCount);
   const animBacklog = useCountUp(activeBacklogCount);
@@ -35,7 +91,7 @@ export const AdminDashboardPage: React.FC = () => {
   // Category breakdown across all 9 categories
   const categoryData = COMPLAINT_CATEGORIES.map((cat) => ({
     name: cat,
-    count: visibleComplaints.filter((c) => c.category === cat).length,
+    count: scopedComplaints.filter((c) => c.category === cat).length,
   }));
   const maxCategoryCount = Math.max(...categoryData.map((d) => d.count), 1);
 
@@ -43,14 +99,14 @@ export const AdminDashboardPage: React.FC = () => {
   const statusGroups = [
     {
       name: 'Submitted / In Review',
-      value: visibleComplaints.filter(
+      value: scopedComplaints.filter(
         (c) => c.status === 'Submitted' || c.status === 'In Review'
       ).length,
       color: '#F59E0B',
     },
     {
       name: 'Assigned / In Progress',
-      value: visibleComplaints.filter(
+      value: scopedComplaints.filter(
         (c) => c.status === 'Assigned' || c.status === 'In Progress'
       ).length,
       color: '#7C3AED',
@@ -62,14 +118,14 @@ export const AdminDashboardPage: React.FC = () => {
     },
     {
       name: 'Reopened',
-      value: visibleComplaints.filter((c) => c.status === 'Reopened').length,
+      value: scopedComplaints.filter((c) => c.status === 'Reopened').length,
       color: '#F43F5E',
     },
   ];
   const nonZeroStatusData = statusGroups.filter((s) => s.value > 0);
 
   // Open Priority Breakdown
-  const openTickets = visibleComplaints.filter(
+  const openTickets = scopedComplaints.filter(
     (c) => c.status !== 'Resolved' && c.status !== 'Closed'
   );
   const highOpen = openTickets.filter((c) => c.urgency === 'High').length;
@@ -77,7 +133,7 @@ export const AdminDashboardPage: React.FC = () => {
   const lowOpen = openTickets.filter((c) => c.urgency === 'Low').length;
 
   // Latest 4 timeline events across campus
-  const recentEvents = visibleComplaints
+  const recentEvents = scopedComplaints
     .flatMap((c) =>
       c.timeline.map((t) => ({
         ticketId: c.ticketId,
@@ -98,6 +154,43 @@ export const AdminDashboardPage: React.FC = () => {
       rightSubtext="Campus-wide grievance metrics, category volume, and resolution trends."
     >
       <div className="max-w-7xl mx-auto space-y-6">
+        {/* Governance Export & Overdue Filter Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <button
+            type="button"
+            onClick={() => setOnlyOverdue((p) => !p)}
+            className={`h-9 px-3.5 rounded-xl text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98] ${
+              onlyOverdue
+                ? 'bg-rose-600 text-white'
+                : 'border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] text-[#524F63] dark:text-[#9A96AD] hover:border-rose-500/60 hover:text-rose-600'
+            }`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <span className="tabular-nums">
+              Overdue ({overdueTickets.length})
+            </span>
+          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="h-9 px-4 rounded-xl border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all duration-150 ease-out active:scale-[0.98]"
+            >
+              <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportPdf}
+              className="h-9 px-4 rounded-xl border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md text-[12px] font-semibold inline-flex items-center gap-1.5 hover:border-[#7C3AED] hover:text-[#7C3AED] transition-all duration-150 ease-out active:scale-[0.98]"
+            >
+              <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>Export Audit Report (PDF)</span>
+            </button>
+          </div>
+        </div>
+
         {/* Row 1: 4 Executive KPI Glass Cards */}
         <section
           aria-label="Executive KPIs"

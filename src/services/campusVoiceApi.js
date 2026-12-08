@@ -4,6 +4,7 @@
  */
 
 import { supabase, supabaseConfig } from './supabaseClient.js';
+import { sendTicketEmailAlert } from './emailAlerts.js';
 
 export const COMPLAINT_CATEGORIES = [
   'Infrastructure',
@@ -82,7 +83,7 @@ export const campusVoiceApi = {
   async fetchProfile(userId) {
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, full_name, email, role, department, meta')
+      .select('id, full_name, email, role, department, meta, email_alerts_enabled')
       .eq('id', userId)
       .single();
 
@@ -95,6 +96,7 @@ export const campusVoiceApi = {
       role: mapDbRoleToDisplay(data.role),
       department: data.department || null,
       meta: data.meta || mapDbRoleToDisplay(data.role),
+      emailAlertsEnabled: data.email_alerts_enabled ?? true,
     };
   },
 
@@ -134,6 +136,9 @@ export const campusVoiceApi = {
     if (updates.name !== undefined) payload.full_name = updates.name;
     if (updates.department !== undefined) payload.department = updates.department;
     if (updates.meta !== undefined) payload.meta = updates.meta;
+    if (updates.emailAlertsEnabled !== undefined) {
+      payload.email_alerts_enabled = Boolean(updates.emailAlertsEnabled);
+    }
 
     const { error } = await supabase
       .from('profiles')
@@ -188,6 +193,13 @@ export const campusVoiceApi = {
 
     const authoredSet = new Set((authoredRows || []).map((r) => r.complaint_id));
 
+    const { data: upvoteRows } = await supabase
+      .from('complaint_upvotes')
+      .select('complaint_id')
+      .eq('user_id', currentUserId);
+
+    const upvotedSet = new Set((upvoteRows || []).map((u) => u.complaint_id));
+
     const complaintIds = (rows || []).map((r) => r.id);
     let historyMap = {};
 
@@ -223,6 +235,11 @@ export const campusVoiceApi = {
       submitterEmail: r.is_anonymous ? '' : r.submitter_email || '',
       submitterRole: r.is_anonymous ? 'Anonymous' : r.submitter_role || 'Student',
       isAnonymous: Boolean(r.is_anonymous),
+      isPublic: Boolean(r.is_public),
+      upvotesCount: Number(r.upvotes_count || 0),
+      userHasUpvoted: upvotedSet.has(r.id),
+      targetResolutionAt: r.target_resolution_at || null,
+      targetNote: r.target_note || '',
       title: r.title,
       category: r.category,
       location: r.location,
@@ -255,11 +272,108 @@ export const campusVoiceApi = {
       p_description: payload.description,
       p_is_anonymous: Boolean(payload.isAnonymous),
       p_photo_url: payload.photoUrl || null,
+      p_is_public: Boolean(payload.isPublic),
     });
 
     if (error) throw error;
     const row = Array.isArray(data) ? data[0] : data;
     return row?.ticket_id;
+  },
+
+  async toggleUpvote(complaintId, userId, currentlyUpvoted) {
+    if (currentlyUpvoted) {
+      const { error } = await supabase
+        .from('complaint_upvotes')
+        .delete()
+        .eq('complaint_id', complaintId)
+        .eq('user_id', userId);
+      if (error) throw error;
+      return false;
+    }
+    const { error } = await supabase
+      .from('complaint_upvotes')
+      .insert({ complaint_id: complaintId, user_id: userId });
+    if (error) throw error;
+    return true;
+  },
+
+  async fetchComments(complaintId) {
+    const { data, error } = await supabase
+      .from('complaint_comments')
+      .select('*')
+      .eq('complaint_id', complaintId)
+      .order('created_at', { ascending: true });
+
+    if (error) throw error;
+    return (data || []).map((c) => ({
+      id: c.id,
+      complaintId: c.complaint_id,
+      senderRole: c.sender_role,
+      senderLabel: c.sender_label,
+      message: c.message,
+      attachmentUrl: c.attachment_url || undefined,
+      createdAt: formatPgTimestamp(c.created_at),
+    }));
+  },
+
+  async createComment({
+    complaintId,
+    ticketId,
+    title,
+    message,
+    attachmentUrl,
+    user,
+    isAnonymous,
+  }) {
+    const isStaff =
+      user.dbRole === 'admin' || user.dbRole === 'department_coordinator';
+    const senderLabel =
+      !isStaff && isAnonymous
+        ? 'Anonymous Student'
+        : isStaff
+        ? `${user.role} (${user.name})`
+        : user.name;
+
+    const { data, error } = await supabase
+      .from('complaint_comments')
+      .insert({
+        complaint_id: complaintId,
+        sender_id: !isStaff && isAnonymous ? null : user.id,
+        sender_role: isStaff ? user.dbRole : 'student',
+        sender_label: senderLabel,
+        message,
+        attachment_url: attachmentUrl || null,
+      })
+      .select('*')
+      .single();
+
+    if (error) throw error;
+
+    await supabase.from('notifications').insert({
+      user_id: null,
+      ticket_id: ticketId,
+      title: `New Reply on ${ticketId}`,
+      message: `${senderLabel}: ${message.slice(0, 80)}`,
+    });
+
+    if (isStaff) {
+      await sendTicketEmailAlert({
+        type: 'comment',
+        ticketId,
+        title,
+        note: message,
+      });
+    }
+
+    return {
+      id: data.id,
+      complaintId: data.complaint_id,
+      senderRole: data.sender_role,
+      senderLabel: data.sender_label,
+      message: data.message,
+      attachmentUrl: data.attachment_url || undefined,
+      createdAt: formatPgTimestamp(data.created_at),
+    };
   },
 
   async updateComplaintByAdmin(complaintId, ticketId, updates, actor) {
@@ -270,6 +384,12 @@ export const campusVoiceApi = {
     }
     if (updates.resolutionNote !== undefined) {
       dbUpdates.resolution_note = updates.resolutionNote;
+    }
+    if (updates.targetResolutionAt !== undefined) {
+      dbUpdates.target_resolution_at = updates.targetResolutionAt;
+    }
+    if (updates.targetNote !== undefined) {
+      dbUpdates.target_note = updates.targetNote;
     }
 
     const { error } = await supabase
@@ -283,6 +403,9 @@ export const campusVoiceApi = {
     if (updates.assignedDepartment) {
       noteParts.push(`Assigned to ${updates.assignedDepartment}`);
     }
+    if (updates.targetNote) {
+      noteParts.push(`Target: ${updates.targetNote}`);
+    }
     if (updates.resolutionNote) {
       noteParts.push(updates.resolutionNote);
     }
@@ -291,7 +414,10 @@ export const campusVoiceApi = {
       complaint_id: complaintId,
       stage: updates.status,
       changed_by: actor.id,
-      changed_by_role: `${actor.role} (${actor.name})`,
+      changed_by_role:
+        actor.dbRole === 'department_coordinator'
+          ? 'department_coordinator'
+          : `${actor.role} (${actor.name})`,
       note: noteParts.join(' — ') || `Status updated to ${updates.status}.`,
     });
 
@@ -301,6 +427,16 @@ export const campusVoiceApi = {
       title: `Ticket ${ticketId} — ${updates.status}`,
       message: noteParts.join(' — ') || `Status updated to ${updates.status}.`,
     });
+
+    if (updates.status === 'Assigned' || updates.status === 'Resolved') {
+      await sendTicketEmailAlert({
+        type: updates.status === 'Assigned' ? 'assigned' : 'resolved',
+        ticketId,
+        title: updates.title || ticketId,
+        department: updates.assignedDepartment,
+        note: updates.resolutionNote,
+      });
+    }
   },
 
   async deleteComplaintAttachment(photoUrl) {

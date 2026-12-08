@@ -8,6 +8,7 @@ export type PageRoute =
   | 'auth'
   | 'student-dashboard'
   | 'submit-complaint'
+  | 'campus-board'
   | 'my-complaints'
   | 'feedback'
   | 'admin-dashboard'
@@ -26,6 +27,17 @@ export interface UserProfile {
   role: 'Student' | 'Faculty/Staff' | 'Department Coordinator' | 'College Admin';
   department: string | null;
   meta: string;
+  emailAlertsEnabled?: boolean;
+}
+
+export interface ComplaintComment {
+  id: string;
+  complaintId: string;
+  senderRole: string;
+  senderLabel: string;
+  message: string;
+  attachmentUrl?: string;
+  createdAt: string;
 }
 
 export interface TimelineEntry {
@@ -44,6 +56,11 @@ export interface Complaint {
   submitterEmail: string;
   submitterRole: string;
   isAnonymous: boolean;
+  isPublic?: boolean;
+  upvotesCount?: number;
+  userHasUpvoted?: boolean;
+  targetResolutionAt?: string | null;
+  targetNote?: string;
   title: string;
   category: string;
   location: string;
@@ -90,6 +107,7 @@ const ROUTE_TO_PATH: Record<PageRoute, string> = {
   auth: '/auth',
   'student-dashboard': '/dashboard',
   'submit-complaint': '/submit-complaint',
+  'campus-board': '/campus-board',
   'my-complaints': '/my-complaints',
   feedback: '/feedback',
   'admin-dashboard': '/admin',
@@ -104,6 +122,7 @@ const PATH_TO_ROUTE: Record<string, PageRoute> = {
   '/auth': 'auth',
   '/dashboard': 'student-dashboard',
   '/submit-complaint': 'submit-complaint',
+  '/campus-board': 'campus-board',
   '/my-complaints': 'my-complaints',
   '/feedback': 'feedback',
   '/admin': 'admin-dashboard',
@@ -146,6 +165,7 @@ interface CampusVoiceContextType {
   complaints: Complaint[];
   visibleComplaints: Complaint[];
   myComplaints: Complaint[];
+  publicComplaints: Complaint[];
   feedbackList: FeedbackItem[];
   notifications: NotificationItem[];
   unreadCount: number;
@@ -161,14 +181,27 @@ interface CampusVoiceContextType {
     urgency: 'Low' | 'Medium' | 'High';
     description: string;
     isAnonymous: boolean;
+    isPublic?: boolean;
     photoUrl?: string;
   }) => Promise<string | null>;
+  toggleUpvote: (complaintId: string) => Promise<void>;
+  fetchTicketComments: (complaintId: string) => Promise<ComplaintComment[]>;
+  postTicketComment: (payload: {
+    complaintId: string;
+    ticketId: string;
+    title: string;
+    message: string;
+    attachmentUrl?: string;
+    isAnonymous: boolean;
+  }) => Promise<ComplaintComment | null>;
   updateComplaintByAdmin: (
     ticketId: string,
     updates: {
       status: Complaint['status'];
       assignedDepartment?: string;
       resolutionNote?: string;
+      targetResolutionAt?: string | null;
+      targetNote?: string;
     }
   ) => Promise<void>;
   updateComplaint: (
@@ -476,6 +509,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     urgency: 'Low' | 'Medium' | 'High';
     description: string;
     isAnonymous: boolean;
+    isPublic?: boolean;
     photoUrl?: string;
   }) => {
     if (!currentUser) return null;
@@ -492,12 +526,87 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const toggleUpvote = async (complaintId: string) => {
+    if (!currentUser) return;
+    const target = complaints.find((c) => c.id === complaintId);
+    if (!target) return;
+    const currentlyUpvoted = Boolean(target.userHasUpvoted);
+    // Optimistic update
+    setComplaints((prev) =>
+      prev.map((c) =>
+        c.id === complaintId
+          ? {
+              ...c,
+              userHasUpvoted: !currentlyUpvoted,
+              upvotesCount: Math.max(
+                0,
+                (c.upvotesCount || 0) + (currentlyUpvoted ? -1 : 1)
+              ),
+            }
+          : c
+      )
+    );
+    try {
+      await campusVoiceApi.toggleUpvote(
+        complaintId,
+        currentUser.id,
+        currentlyUpvoted
+      );
+    } catch (err: unknown) {
+      // Revert on failure
+      setComplaints((prev) =>
+        prev.map((c) =>
+          c.id === complaintId
+            ? {
+                ...c,
+                userHasUpvoted: currentlyUpvoted,
+                upvotesCount: target.upvotesCount || 0,
+              }
+            : c
+        )
+      );
+      showToast(getFriendlyErrorMessage(err, 'update_status'));
+    }
+  };
+
+  const fetchTicketComments = useCallback(async (complaintId: string) => {
+    try {
+      return (await campusVoiceApi.fetchComments(complaintId)) as ComplaintComment[];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const postTicketComment = async (payload: {
+    complaintId: string;
+    ticketId: string;
+    title: string;
+    message: string;
+    attachmentUrl?: string;
+    isAnonymous: boolean;
+  }): Promise<ComplaintComment | null> => {
+    if (!currentUser) return null;
+    try {
+      const comment = (await campusVoiceApi.createComment({
+        ...payload,
+        attachmentUrl: payload.attachmentUrl,
+        user: currentUser,
+      })) as ComplaintComment;
+      return comment;
+    } catch (err: unknown) {
+      showToast(getFriendlyErrorMessage(err, 'update_status'));
+      return null;
+    }
+  };
+
   const updateComplaintByAdmin = async (
     ticketId: string,
     updates: {
       status: Complaint['status'];
       assignedDepartment?: string;
       resolutionNote?: string;
+      targetResolutionAt?: string | null;
+      targetNote?: string;
     }
   ) => {
     if (!currentUser) return;
@@ -507,7 +616,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       await campusVoiceApi.updateComplaintByAdmin(
         target.id,
         ticketId,
-        updates,
+        { ...updates, title: target.title },
         currentUser
       );
       await refreshFromSupabase();
@@ -669,6 +778,10 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     return complaints.filter((c) => c.isOwnComplaint);
   }, [complaints]);
 
+  const publicComplaints = React.useMemo(() => {
+    return complaints.filter((c) => c.isPublic && c.status !== 'Closed');
+  }, [complaints]);
+
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
@@ -692,6 +805,7 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
         complaints,
         visibleComplaints,
         myComplaints,
+        publicComplaints,
         feedbackList,
         notifications,
         unreadCount,
@@ -701,6 +815,9 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
         refreshFromSupabase,
         uploadAttachment,
         createComplaint,
+        toggleUpvote,
+        fetchTicketComments,
+        postTicketComment,
         updateComplaintByAdmin,
         updateComplaint,
         deleteComplaint,

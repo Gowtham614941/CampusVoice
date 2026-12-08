@@ -16,6 +16,7 @@ import { LandingPage } from './pages/LandingPage';
 import { AuthPage } from './pages/AuthPage';
 import { StudentDashboardPage } from './pages/StudentDashboardPage';
 import { SubmitComplaintPage } from './pages/SubmitComplaintPage';
+import { CampusBoardPage } from './pages/CampusBoardPage';
 import { MyComplaintsPage } from './pages/MyComplaintsPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
@@ -69,6 +70,11 @@ const CampusVoiceRouter: React.FC = () => {
       {currentPage === 'submit-complaint' && (
         <ProtectedRoute allowedRoles={['student', 'faculty_staff']}>
           <SubmitComplaintPage />
+        </ProtectedRoute>
+      )}
+      {currentPage === 'campus-board' && (
+        <ProtectedRoute allowedRoles={['student', 'faculty_staff']}>
+          <CampusBoardPage />
         </ProtectedRoute>
       )}
       {currentPage === 'my-complaints' && (
