@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
   Sun,
@@ -54,17 +55,65 @@ export const AppShell: React.FC<AppShellProps> = ({
   } = useCampusVoice();
 
   const [bellOpen, setBellOpen] = useState(false);
+  const [bellPos, setBellPos] = useState<{ top: number; right: number }>({
+    top: 72,
+    right: 16,
+  });
   const bellRef = useRef<HTMLDivElement>(null);
+  const bellButtonRef = useRef<HTMLButtonElement>(null);
+  const portalDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (bellRef.current && !bellRef.current.contains(e.target as Node)) {
+    setBellOpen(false);
+  }, [currentPage]);
+
+  useEffect(() => {
+    if (!bellOpen) return;
+
+    const updatePosition = () => {
+      if (!bellButtonRef.current) return;
+      const rect = bellButtonRef.current.getBoundingClientRect();
+      const rightOffset =
+        window.innerWidth < 640
+          ? 16
+          : Math.max(16, window.innerWidth - rect.right);
+      setBellPos({
+        top: rect.bottom + 10,
+        right: rightOffset,
+      });
+    };
+
+    updatePosition();
+
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node;
+      if (
+        bellRef.current &&
+        !bellRef.current.contains(target) &&
+        (!portalDropdownRef.current || !portalDropdownRef.current.contains(target))
+      ) {
         setBellOpen(false);
       }
     };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setBellOpen(false);
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [bellOpen]);
 
   if (!currentUser) return null;
 
@@ -200,9 +249,9 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[#09070F] dark:text-white flex flex-col overflow-x-hidden transition-colors duration-200">
+    <div className="min-h-screen bg-transparent text-[#09070F] dark:text-white flex flex-col overflow-x-clip transition-colors duration-200">
       {/* TOP NAVBAR */}
-      <header className="sticky top-0 z-30 bg-white/65 dark:bg-[#09070F]/65 backdrop-blur-xl backdrop-saturate-[180%] border-b border-[#E4E2EC]/75 dark:border-white/[0.08]">
+      <header className="sticky top-0 z-40 bg-white/65 dark:bg-[#09070F]/65 backdrop-blur-xl backdrop-saturate-[180%] border-b border-[#E4E2EC]/75 dark:border-white/[0.08]">
         <div className="max-w-[1440px] w-full mx-auto h-16 px-4 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Brand Lockup + Role Context Pill */}
           <div className="flex items-center gap-4 shrink-0">
@@ -317,6 +366,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               {/* Live Notification Bell with Unread Counter Badge */}
               <div className="relative">
                 <button
+                  ref={bellButtonRef}
                   type="button"
                   onClick={() => setBellOpen((prev) => !prev)}
                   aria-label={`${unreadCount} unread notifications`}
@@ -330,62 +380,74 @@ export const AppShell: React.FC<AppShellProps> = ({
                   )}
                 </button>
 
-              {/* Notification Bell Dropdown Panel */}
-              {bellOpen && (
-                <div className="absolute right-0 mt-2 w-[320px] sm:w-[360px] glass-overlay rounded-xl z-50 overflow-hidden animate-fadeIn origin-top-right">
-                  <div className="px-4 py-3 border-b border-[#E4E2EC] dark:border-[#262236] flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#09070F] dark:text-white">
-                        Notifications
-                      </span>
-                      <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#A78BFA]">
-                        {unreadCount} unread
-                      </span>
-                    </div>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllNotificationsRead}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
-                        <span>Mark all read</span>
-                      </button>
-                    )}
-                  </div>
-                  <div className="max-h-[340px] overflow-y-auto divide-y divide-[#E4E2EC] dark:divide-[#262236]">
-                    {notifications.length === 0 ? (
-                      <div className="p-6 text-center text-[13px] text-[#524F63] dark:text-[#9A96AD]">
-                        No notifications yet.
+                {/* Notification Bell Dropdown Panel via Portal */}
+                {bellOpen &&
+                  createPortal(
+                    <div
+                      ref={portalDropdownRef}
+                      role="region"
+                      aria-label="Notifications"
+                      style={{
+                        position: 'fixed',
+                        top: `${bellPos.top}px`,
+                        right: `${bellPos.right}px`,
+                      }}
+                      className="w-[calc(100vw-32px)] max-w-[360px] glass-overlay rounded-xl z-50 overflow-hidden animate-fadeIn origin-top-right"
+                    >
+                      <div className="px-4 py-3 border-b border-[#E4E2EC] dark:border-white/[0.10] flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[#09070F] dark:text-white">
+                            Notifications
+                          </span>
+                          <span className="text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded-md bg-[#7C3AED]/15 text-[#7C3AED] dark:text-[#A78BFA]">
+                            {unreadCount} unread
+                          </span>
+                        </div>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={markAllNotificationsRead}
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#7C3AED] dark:text-[#A78BFA] hover:underline"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Mark all read</span>
+                          </button>
+                        )}
                       </div>
-                    ) : (
-                      notifications.map((notif) => (
-                        <button
-                          key={notif.id}
-                          type="button"
-                          onClick={() => handleNotificationClick(notif)}
-                          className={`w-full text-left p-3.5 transition-colors flex flex-col gap-1 hover:bg-[#F7F6FA] dark:hover:bg-[#09070F] ${
-                            !notif.isRead ? 'bg-[#7C3AED]/5' : ''
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[12px] font-semibold text-[#09070F] dark:text-white">
-                              {notif.title}
-                            </span>
-                            <span className="text-[11px] font-mono tabular-nums text-[#524F63] dark:text-[#9A96AD] shrink-0">
-                              {notif.timestamp}
-                            </span>
+                      <div className="max-h-[340px] overflow-y-auto divide-y divide-[#E4E2EC] dark:divide-white/[0.08]">
+                        {notifications.length === 0 ? (
+                          <div className="p-6 text-center text-[13px] text-[#524F63] dark:text-[#9A96AD]">
+                            No notifications yet.
                           </div>
-                          <p className="text-[12px] text-[#524F63] dark:text-[#9A96AD] leading-relaxed">
-                            {notif.message}
-                          </p>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+                        ) : (
+                          notifications.map((notif) => (
+                            <button
+                              key={notif.id}
+                              type="button"
+                              onClick={() => handleNotificationClick(notif)}
+                              className={`w-full text-left p-3.5 transition-colors flex flex-col gap-1 hover:bg-[#F7F6FA] dark:hover:bg-white/[0.04] ${
+                                !notif.isRead ? 'bg-[#7C3AED]/5' : ''
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[12px] font-semibold text-[#09070F] dark:text-white">
+                                  {notif.title}
+                                </span>
+                                <span className="text-[11px] font-mono tabular-nums text-[#524F63] dark:text-[#9A96AD] shrink-0">
+                                  {notif.timestamp}
+                                </span>
+                              </div>
+                              <p className="text-[12px] text-[#524F63] dark:text-[#9A96AD] leading-relaxed">
+                                {notif.message}
+                              </p>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    </div>,
+                    document.body
+                  )}
+              </div>
 
             {/* Primary Header CTA (Student / Faculty only) */}
             {!isAdminOrCoord && (
@@ -414,7 +476,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         </div>
 
         {/* Sub-Header Bar with Page Kicker, Page Title & Active User Badge */}
-        <div className="border-t border-[#E4E2EC]/70 dark:border-white/[0.08] bg-white/40 dark:bg-white/[0.02] backdrop-blur-md">
+        <div className="relative z-20 border-t border-[#E4E2EC]/70 dark:border-white/[0.08] bg-white/40 dark:bg-white/[0.02] backdrop-blur-md">
           <div className="max-w-[1440px] w-full mx-auto px-4 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               {resolvedKicker && (
@@ -479,7 +541,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       {/* MOBILE FIXED BOTTOM NAVIGATION BAR (< 1024px, 44px minimum tap targets) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className={`lg:hidden fixed bottom-2 inset-x-3 z-30 glass-overlay rounded-full px-2 py-1.5 grid gap-1 ${
+        className={`lg:hidden fixed bottom-2 inset-x-3 z-40 glass-overlay rounded-full px-2 py-1.5 grid gap-1 ${
           !isAdminOrCoord
             ? 'grid-cols-5'
             : currentUser.dbRole === 'department_coordinator'

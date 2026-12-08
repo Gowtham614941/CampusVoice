@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Shield,
@@ -493,9 +494,10 @@ export const MyComplaintsPage: React.FC = () => {
         </section>
       </div>
 
-      {/* Edit Complaint Modal */}
-      {editingTicket && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+      {/* Edit Complaint Modal via Portal */}
+      {editingTicket &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
           <div className="w-full max-w-xl glass-overlay rounded-xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
             <div className="flex items-center justify-between border-b border-[#E4E2EC] dark:border-[#262236] pb-3">
               <div>
@@ -649,12 +651,14 @@ export const MyComplaintsPage: React.FC = () => {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteTargetId && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+      {/* Delete Confirmation Modal via Portal */}
+      {deleteTargetId &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
           <div className="w-full max-w-md glass-overlay rounded-xl p-6 space-y-4">
             <h3 className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
               Delete Complaint
@@ -681,8 +685,9 @@ export const MyComplaintsPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </AppShell>
   );
 };
