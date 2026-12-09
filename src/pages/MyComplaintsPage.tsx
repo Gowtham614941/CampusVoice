@@ -22,7 +22,6 @@ import { TicketDiscussion } from '../components/TicketDiscussion';
 import { getTargetCountdown } from '../utils/countdown';
 import {
   COMPLAINT_STATUSES,
-  COMPLAINT_CATEGORIES,
 } from '../services/campusVoiceApi.js';
 
 const ALL_SEVEN_STAGES = [
@@ -59,7 +58,6 @@ export const MyComplaintsPage: React.FC = () => {
   // Edit Modal State
   const [editingTicket, setEditingTicket] = useState<Complaint | null>(null);
   const [editTitle, setEditTitle] = useState('');
-  const [editCategory, setEditCategory] = useState(COMPLAINT_CATEGORIES[0]);
   const [editLocation, setEditLocation] = useState('');
   const [editUrgency, setEditUrgency] = useState<'Low' | 'Medium' | 'High'>('Medium');
   const [editDescription, setEditDescription] = useState('');
@@ -74,7 +72,6 @@ export const MyComplaintsPage: React.FC = () => {
   const openEditModal = (ticket: Complaint) => {
     setEditingTicket(ticket);
     setEditTitle(ticket.title);
-    setEditCategory(ticket.category);
     setEditLocation(ticket.location);
     setEditUrgency(ticket.urgency);
     setEditDescription(ticket.description);
@@ -104,7 +101,6 @@ export const MyComplaintsPage: React.FC = () => {
     setIsUpdating(true);
     const ok = await updateComplaint(editingTicket.ticketId, {
       title: editTitle.trim(),
-      category: editCategory,
       location: editLocation.trim(),
       urgency: editUrgency,
       description: editDescription.trim(),
@@ -568,36 +564,17 @@ export const MyComplaintsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
-                    Category
-                  </label>
-                  <select
-                    value={editCategory}
-                    onChange={(e) => setEditCategory(e.target.value)}
-                    className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
-                  >
-                    {COMPLAINT_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
-                    Campus Location / Building
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
-                  />
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Campus Location / Building
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editLocation}
+                  onChange={(e) => setEditLocation(e.target.value)}
+                  className="h-10 px-3 rounded-lg border border-[#E4E2EC] dark:border-[#262236] bg-white dark:bg-[#13111C] text-[14px] focus:outline-none focus:border-[#7C3AED]"
+                />
               </div>
 
               <div className="flex flex-col gap-1.5">

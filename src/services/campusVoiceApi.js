@@ -3,6 +3,7 @@
  * 100% live database, auth, and storage operations.
  */
 
+import { createClient } from '@supabase/supabase-js';
 import { supabase, supabaseConfig } from './supabaseClient.js';
 import { sendTicketEmailAlert } from './emailAlerts.js';
 
@@ -81,6 +82,47 @@ export function mapDbRoleToDisplay(dbRole) {
 
 export const campusVoiceApi = {
   async fetchProfile(userId) {
+    // 1. Check admin_coordinator_accounts first
+    const { data: adminAcc } = await supabase
+      .from('admin_coordinator_accounts')
+      .select('id, full_name, email, role, department, staff_id, email_alerts_enabled')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (adminAcc) {
+      return {
+        id: adminAcc.id,
+        name: adminAcc.full_name,
+        email: adminAcc.email,
+        dbRole: adminAcc.role,
+        role: mapDbRoleToDisplay(adminAcc.role),
+        department: adminAcc.department || null,
+        meta: adminAcc.staff_id || mapDbRoleToDisplay(adminAcc.role),
+        emailAlertsEnabled: adminAcc.email_alerts_enabled ?? true,
+      };
+    }
+
+    // 2. Check student_faculty_accounts
+    const { data: sfAcc } = await supabase
+      .from('student_faculty_accounts')
+      .select('id, full_name, email, role, department, roll_or_staff_id, email_alerts_enabled')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (sfAcc) {
+      return {
+        id: sfAcc.id,
+        name: sfAcc.full_name,
+        email: sfAcc.email,
+        dbRole: sfAcc.role,
+        role: mapDbRoleToDisplay(sfAcc.role),
+        department: sfAcc.department || null,
+        meta: sfAcc.roll_or_staff_id || mapDbRoleToDisplay(sfAcc.role),
+        emailAlertsEnabled: sfAcc.email_alerts_enabled ?? true,
+      };
+    }
+
+    // 3. Fallback to public.profiles for legacy/seeded accounts
     const { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, email, role, department, meta, email_alerts_enabled')
@@ -100,30 +142,141 @@ export const campusVoiceApi = {
     };
   },
 
-  async fetchAllProfiles() {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, role, department, meta')
-      .order('created_at', { ascending: false });
-
-    if (error) throw error;
-    return (data || []).map((p) => ({
-      id: p.id,
-      name: p.full_name,
-      email: p.email,
-      dbRole: p.role,
-      role: mapDbRoleToDisplay(p.role),
-      department: p.department || null,
-      meta: p.meta || '',
-    }));
+  async createStudentFacultyAccount({
+    id,
+    fullName,
+    email,
+    password,
+    role,
+    department = null,
+    rollOrStaffId = '',
+  }) {
+    const safeRole = role === 'faculty_staff' ? 'faculty_staff' : 'student';
+    await supabase.from('student_faculty_accounts').upsert({
+      id,
+      full_name: fullName,
+      email,
+      password,
+      role: safeRole,
+      department,
+      roll_or_staff_id: rollOrStaffId,
+    });
   },
 
-  async updateUserRoleAndDepartment(userId, role, department) {
+  async syncAccountPassword(userId, newPassword, dbRole) {
+    const table =
+      dbRole === 'admin' || dbRole === 'department_coordinator'
+        ? 'admin_coordinator_accounts'
+        : 'student_faculty_accounts';
+    await supabase.from(table).update({ password: newPassword }).eq('id', userId);
+  },
+
+  async fetchAllProfiles() {
+    const [{ data: adminRows }, { data: sfRows }, { data: profileRows }] =
+      await Promise.all([
+        supabase
+          .from('admin_coordinator_accounts')
+          .select('id, full_name, email, role, department, staff_id')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('student_faculty_accounts')
+          .select('id, full_name, email, role, department, roll_or_staff_id')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('profiles')
+          .select('id, full_name, email, role, department, meta')
+          .order('created_at', { ascending: false }),
+      ]);
+
+    const seen = new Set();
+    const combined = [];
+
+    (adminRows || []).forEach((p) => {
+      seen.add(p.id);
+      combined.push({
+        id: p.id,
+        name: p.full_name,
+        email: p.email,
+        dbRole: p.role,
+        role: mapDbRoleToDisplay(p.role),
+        department: p.department || null,
+        meta: p.staff_id || '',
+      });
+    });
+
+    (sfRows || []).forEach((p) => {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        combined.push({
+          id: p.id,
+          name: p.full_name,
+          email: p.email,
+          dbRole: p.role,
+          role: mapDbRoleToDisplay(p.role),
+          department: p.department || null,
+          meta: p.roll_or_staff_id || '',
+        });
+      }
+    });
+
+    (profileRows || []).forEach((p) => {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        combined.push({
+          id: p.id,
+          name: p.full_name,
+          email: p.email,
+          dbRole: p.role,
+          role: mapDbRoleToDisplay(p.role),
+          department: p.department || null,
+          meta: p.meta || '',
+        });
+      }
+    });
+
+    return combined;
+  },
+
+  async updateUserRoleAndDepartment(user, role, department) {
+    const userId = typeof user === 'string' ? user : user.id;
+    const isElevated = role === 'department_coordinator' || role === 'admin';
+    const nextDept = role === 'department_coordinator' ? department : null;
+
+    if (typeof user === 'object' && user !== null) {
+      if (isElevated) {
+        await supabase.from('admin_coordinator_accounts').upsert({
+          id: userId,
+          full_name: user.name,
+          email: user.email,
+          role,
+          department: nextDept,
+          staff_id: user.meta || '',
+        });
+        await supabase
+          .from('student_faculty_accounts')
+          .delete()
+          .eq('id', userId);
+      } else {
+        await supabase.from('student_faculty_accounts').upsert({
+          id: userId,
+          full_name: user.name,
+          email: user.email,
+          role,
+          department: null,
+          roll_or_staff_id: user.meta || '',
+        });
+        await supabase
+          .from('admin_coordinator_accounts')
+          .delete()
+          .eq('id', userId);
+      }
+    }
+
     const { error } = await supabase
       .from('profiles')
       .update({
         role,
-        department: role === 'department_coordinator' ? department : null,
+        department: nextDept,
       })
       .eq('id', userId);
 
@@ -131,18 +284,104 @@ export const campusVoiceApi = {
     return true;
   },
 
-  async updateProfile(userId, updates) {
-    const payload = {};
-    if (updates.name !== undefined) payload.full_name = updates.name;
-    if (updates.department !== undefined) payload.department = updates.department;
-    if (updates.meta !== undefined) payload.meta = updates.meta;
-    if (updates.emailAlertsEnabled !== undefined) {
-      payload.email_alerts_enabled = Boolean(updates.emailAlertsEnabled);
+  async createCoordinatorAccount({ fullName, email, password, department }) {
+    // Use a non-persisted client so the logged-in Admin's session is not overwritten
+    const tempClient = createClient(supabaseConfig.url, supabaseConfig.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { data, error } = await tempClient.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          role: 'student',
+          meta: `${department} Coordinator`,
+        },
+      },
+    });
+
+    if (error) throw error;
+    if (!data.user?.id) {
+      throw new Error('Could not create coordinator account.');
     }
+
+    const userId = data.user.id;
+    await supabase.from('admin_coordinator_accounts').upsert({
+      id: userId,
+      full_name: fullName,
+      email,
+      password,
+      role: 'department_coordinator',
+      department,
+      staff_id: `${department} Coordinator`,
+    });
+
+    await supabase.from('student_faculty_accounts').delete().eq('id', userId);
+
+    const { error: profErr } = await supabase
+      .from('profiles')
+      .update({
+        full_name: fullName,
+        role: 'department_coordinator',
+        department,
+        meta: `${department} Coordinator`,
+      })
+      .eq('id', userId);
+
+    if (profErr) throw profErr;
+
+    return {
+      id: userId,
+      name: fullName,
+      email,
+      dbRole: 'department_coordinator',
+      role: 'Department Coordinator',
+      department,
+      meta: `${department} Coordinator`,
+    };
+  },
+
+  async deleteUserAccount(userId) {
+    await supabase.from('admin_coordinator_accounts').delete().eq('id', userId);
+    await supabase.from('student_faculty_accounts').delete().eq('id', userId);
+    const { error } = await supabase.from('profiles').delete().eq('id', userId);
+    if (error) throw error;
+    return true;
+  },
+
+  async updateProfile(userId, updates, dbRole) {
+    const profilePayload = {};
+    if (updates.name !== undefined) profilePayload.full_name = updates.name;
+    if (updates.department !== undefined) profilePayload.department = updates.department;
+    if (updates.meta !== undefined) profilePayload.meta = updates.meta;
+    if (updates.emailAlertsEnabled !== undefined) {
+      profilePayload.email_alerts_enabled = Boolean(updates.emailAlertsEnabled);
+    }
+
+    const isElevated =
+      dbRole === 'admin' || dbRole === 'department_coordinator';
+    const targetTable = isElevated
+      ? 'admin_coordinator_accounts'
+      : 'student_faculty_accounts';
+
+    const accountPayload = {};
+    if (updates.name !== undefined) accountPayload.full_name = updates.name;
+    if (updates.department !== undefined) accountPayload.department = updates.department;
+    if (updates.meta !== undefined) {
+      if (isElevated) accountPayload.staff_id = updates.meta;
+      else accountPayload.roll_or_staff_id = updates.meta;
+    }
+    if (updates.emailAlertsEnabled !== undefined) {
+      accountPayload.email_alerts_enabled = Boolean(updates.emailAlertsEnabled);
+    }
+
+    await supabase.from(targetTable).update(accountPayload).eq('id', userId);
 
     const { error } = await supabase
       .from('profiles')
-      .update(payload)
+      .update(profilePayload)
       .eq('id', userId);
 
     if (error) throw error;
@@ -266,7 +505,7 @@ export const campusVoiceApi = {
   async createComplaint(payload, _user) {
     const { data, error } = await supabase.rpc('submit_complaint', {
       p_title: payload.title,
-      p_category: payload.category,
+      p_category: 'Auto',
       p_location: payload.location,
       p_urgency: payload.urgency,
       p_description: payload.description,
@@ -277,7 +516,10 @@ export const campusVoiceApi = {
 
     if (error) throw error;
     const row = Array.isArray(data) ? data[0] : data;
-    return row?.ticket_id;
+    return {
+      ticketId: row?.ticket_id,
+      category: row?.category || 'General Issues',
+    };
   },
 
   async toggleUpvote(complaintId, userId, currentlyUpvoted) {
@@ -449,7 +691,6 @@ export const campusVoiceApi = {
   async updateComplaint(complaintId, updates, actor) {
     const dbUpdates = {
       title: updates.title,
-      category: updates.category,
       location: updates.location,
       urgency: updates.urgency,
       description: updates.description,

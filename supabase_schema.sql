@@ -150,6 +150,44 @@ CREATE TABLE IF NOT EXISTS public.complaint_comments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 4.9 Separate Credential Account Tables
+CREATE TABLE IF NOT EXISTS public.student_faculty_accounts (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password TEXT,
+  role public.user_role NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'faculty_staff')),
+  department TEXT,
+  roll_or_staff_id TEXT,
+  email_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.admin_coordinator_accounts (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  full_name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password TEXT,
+  role public.user_role NOT NULL DEFAULT 'department_coordinator' CHECK (role IN ('department_coordinator', 'admin')),
+  department TEXT,
+  staff_id TEXT,
+  email_alerts_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4.10 Dedicated Category Routing Tables
+CREATE TABLE IF NOT EXISTS public.wifi_it (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.hostel (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.canteen (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.infrastructure (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.academics (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.transportation (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.safety (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.administration (LIKE public.complaints INCLUDING ALL);
+CREATE TABLE IF NOT EXISTS public.general_issues (LIKE public.complaints INCLUDING ALL);
+
 -- 5. INDEXES
 CREATE INDEX IF NOT EXISTS idx_complaints_ticket_id ON public.complaints(ticket_id);
 CREATE INDEX IF NOT EXISTS idx_complaints_status ON public.complaints(status);
@@ -264,17 +302,18 @@ AS $$
 $$;
 
 -- 6.6 Atomic complaint submission RPC (avoids RLS SELECT-before-author-insert conflict)
+DROP FUNCTION IF EXISTS public.submit_complaint(TEXT, TEXT, TEXT, public.complaint_urgency, TEXT, BOOLEAN, TEXT, BOOLEAN);
 CREATE OR REPLACE FUNCTION public.submit_complaint(
   p_title TEXT,
-  p_category TEXT,
-  p_location TEXT,
-  p_urgency public.complaint_urgency,
-  p_description TEXT,
-  p_is_anonymous BOOLEAN,
+  p_category TEXT DEFAULT 'Auto',
+  p_location TEXT DEFAULT '',
+  p_urgency public.complaint_urgency DEFAULT 'Medium',
+  p_description TEXT DEFAULT '',
+  p_is_anonymous BOOLEAN DEFAULT FALSE,
   p_photo_url TEXT DEFAULT NULL,
   p_is_public BOOLEAN DEFAULT FALSE
 )
-RETURNS TABLE (id UUID, ticket_id TEXT)
+RETURNS TABLE (id UUID, ticket_id TEXT, category TEXT)
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
@@ -284,6 +323,7 @@ DECLARE
   v_profile RECORD;
   v_complaint_id UUID;
   v_ticket_id TEXT;
+  v_category TEXT;
   v_display_role TEXT;
 BEGIN
   IF v_user_id IS NULL THEN
@@ -333,8 +373,8 @@ BEGIN
     'Unassigned',
     'Submitted'
   )
-  RETURNING public.complaints.id, public.complaints.ticket_id
-  INTO v_complaint_id, v_ticket_id;
+  RETURNING public.complaints.id, public.complaints.ticket_id, public.complaints.category
+  INTO v_complaint_id, v_ticket_id, v_category;
 
   INSERT INTO public.complaint_authors (complaint_id, user_id)
   VALUES (v_complaint_id, v_user_id);
@@ -358,7 +398,7 @@ BEGIN
     'Your grievance "' || p_title || '" has been logged.'
   );
 
-  RETURN QUERY SELECT v_complaint_id, v_ticket_id;
+  RETURN QUERY SELECT v_complaint_id, v_ticket_id, v_category;
 END;
 $$;
 
@@ -390,6 +430,109 @@ CREATE TRIGGER trg_sync_complaint_upvotes
   AFTER INSERT OR DELETE ON public.complaint_upvotes
   FOR EACH ROW
   EXECUTE FUNCTION public.sync_complaint_upvotes_count();
+
+-- 6.8 Auto-classify complaint category from title + description
+CREATE OR REPLACE FUNCTION public.classify_complaint_category(p_title TEXT, p_description TEXT)
+RETURNS TEXT
+LANGUAGE plpgsql
+IMMUTABLE
+AS $$
+DECLARE
+  v_text TEXT := LOWER(COALESCE(p_title, '') || ' ' || COALESCE(p_description, ''));
+BEGIN
+  IF v_text ~ '\m(wifi|wi-fi|internet|router|network|lan|ethernet|portal|login|projector|computer|it)\M' THEN
+    RETURN 'Wi-Fi and IT';
+  ELSIF v_text ~ '\m(water|washroom|washrooms|restroom|restrooms|toilet|toilets|plumbing|tap|pipe|sink|drain|sewage|cooler|ac|air conditioner|fan|roof|leak|leakage|chair|bench|elevator|lift|building|light|lights|electricity|power|classroom)\M' THEN
+    RETURN 'Infrastructure';
+  ELSIF v_text ~ '\m(hostel|dorm|warden|bed|mattress|mess|geyser|curfew)\M' THEN
+    RETURN 'Hostel';
+  ELSIF v_text ~ '\m(canteen|food|cafeteria|hygiene|meal|breakfast|lunch|dinner|snack)\M' THEN
+    RETURN 'Canteen';
+  ELSIF v_text ~ '\m(bus|shuttle|transport|transportation|parking|route|driver|vehicle)\M' THEN
+    RETURN 'Transportation';
+  ELSIF v_text ~ '\m(security|guard|camera|cctv|harassment|theft|emergency|unsafe|dark)\M' THEN
+    RETURN 'Safety';
+  ELSIF v_text ~ '\m(exam|exams|grade|grades|timetable|lecture|syllabus|faculty|professor|lab|attendance|marks)\M' THEN
+    RETURN 'Academics';
+  ELSIF v_text ~ '\m(id card|certificate|fee|fees|office|scholarship|bonafide|transcript|admission)\M' THEN
+    RETURN 'Administration';
+  ELSE
+    RETURN 'General Issues';
+  END IF;
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.before_insert_auto_classify_complaint()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.category IS NULL OR NEW.category = '' OR NEW.category = 'Auto' THEN
+    NEW.category := public.classify_complaint_category(NEW.title, NEW.description);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_auto_classify_complaint ON public.complaints;
+CREATE TRIGGER trg_auto_classify_complaint
+  BEFORE INSERT ON public.complaints
+  FOR EACH ROW
+  EXECUTE FUNCTION public.before_insert_auto_classify_complaint();
+
+CREATE OR REPLACE FUNCTION public.before_update_reclassify_complaint()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.status IN ('Submitted', 'In Review') AND (NEW.title IS DISTINCT FROM OLD.title OR NEW.description IS DISTINCT FROM OLD.description) THEN
+    NEW.category := public.classify_complaint_category(NEW.title, NEW.description);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_reclassify_complaint ON public.complaints;
+CREATE TRIGGER trg_reclassify_complaint
+  BEFORE UPDATE ON public.complaints
+  FOR EACH ROW
+  EXECUTE FUNCTION public.before_update_reclassify_complaint();
+
+CREATE OR REPLACE FUNCTION public.route_complaint_to_category_table()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.category = 'Wi-Fi and IT' THEN
+    INSERT INTO public.wifi_it SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Hostel' THEN
+    INSERT INTO public.hostel SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Canteen' THEN
+    INSERT INTO public.canteen SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Infrastructure' THEN
+    INSERT INTO public.infrastructure SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Academics' THEN
+    INSERT INTO public.academics SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Transportation' THEN
+    INSERT INTO public.transportation SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Safety' THEN
+    INSERT INTO public.safety SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSIF NEW.category = 'Administration' THEN
+    INSERT INTO public.administration SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  ELSE
+    INSERT INTO public.general_issues SELECT NEW.* ON CONFLICT (id) DO NOTHING;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_route_complaint_category ON public.complaints;
+CREATE TRIGGER trg_route_complaint_category
+  AFTER INSERT ON public.complaints
+  FOR EACH ROW
+  EXECUTE FUNCTION public.route_complaint_to_category_table();
 
 -- 7. SECURE MASKED VIEW FOR ANONYMITY
 -- Masks user_id, submitter_name, and submitter_email whenever is_anonymous = true or is_public = true
@@ -445,6 +588,10 @@ CREATE POLICY "Admins can update user roles and departments"
   USING (public.current_user_role() = 'admin')
   WITH CHECK (public.current_user_role() = 'admin');
 
+CREATE POLICY "Admins can delete profiles"
+  ON public.profiles FOR DELETE
+  USING (public.current_user_role() = 'admin');
+
 CREATE POLICY "Users can update own non-role profile fields"
   ON public.profiles FOR UPDATE
   USING (auth.uid() = id)
@@ -494,6 +641,10 @@ CREATE POLICY "Authenticated users can insert complaints"
 
 CREATE POLICY "Admins can update any complaint"
   ON public.complaints FOR UPDATE
+  USING (public.current_user_role() = 'admin');
+
+CREATE POLICY "Admins can delete any complaint"
+  ON public.complaints FOR DELETE
   USING (public.current_user_role() = 'admin');
 
 CREATE POLICY "Coordinators can update department complaints"
@@ -617,6 +768,52 @@ CREATE POLICY "Authenticated users can insert comments on visible complaints"
       WHERE c.id = complaint_comments.complaint_id
     )
   );
+
+ALTER TABLE public.student_faculty_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_coordinator_accounts ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own student_faculty_account"
+  ON public.student_faculty_accounts FOR SELECT
+  USING (auth.uid() = id OR public.current_user_role() = 'admin');
+
+CREATE POLICY "Users can insert own student_faculty_account"
+  ON public.student_faculty_accounts FOR INSERT
+  WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Users can update own student_faculty_account"
+  ON public.student_faculty_accounts FOR UPDATE
+  USING (auth.uid() = id OR public.current_user_role() = 'admin');
+
+CREATE POLICY "Admins can delete student_faculty_account"
+  ON public.student_faculty_accounts FOR DELETE
+  USING (public.current_user_role() = 'admin');
+
+CREATE POLICY "Staff can view own or admin view all admin_coordinator_accounts"
+  ON public.admin_coordinator_accounts FOR SELECT
+  USING (auth.uid() = id OR public.current_user_role() = 'admin');
+
+CREATE POLICY "Admins can manage admin_coordinator_accounts"
+  ON public.admin_coordinator_accounts FOR ALL
+  USING (public.current_user_role() = 'admin');
+
+-- 8.9 Category Table RLS Policies (removes UNRESTRICTED status)
+DO $$
+DECLARE
+  t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'wifi_it', 'hostel', 'canteen', 'infrastructure',
+    'academics', 'transportation', 'safety', 'administration', 'general_issues'
+  ]
+  LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
+    EXECUTE format('DROP POLICY IF EXISTS "Admins and coordinators can view %I" ON public.%I;', t, t);
+    EXECUTE format(
+      'CREATE POLICY "Admins and coordinators can view %I" ON public.%I FOR SELECT USING (public.current_user_role() IN (''admin'', ''department_coordinator''));',
+      t, t
+    );
+  END LOOP;
+END $$;
 
 -- 9. STORAGE BUCKET & POLICIES
 INSERT INTO storage.buckets (id, name, public)

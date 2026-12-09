@@ -3,7 +3,6 @@ import { Shield, Upload, X, AlertCircle, CheckCircle2, Star, Globe, Sparkles } f
 import { useCampusVoice } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import {
-  COMPLAINT_CATEGORIES,
   FEEDBACK_SERVICES,
 } from '../services/campusVoiceApi.js';
 
@@ -19,11 +18,6 @@ export const SubmitComplaintPage: React.FC = () => {
     title: string;
   } | null>(null);
   const [dismissedHint, setDismissedHint] = useState(false);
-  const [suggestedCategory, setSuggestedCategory] = useState<string | null>(
-    null
-  );
-  const [categoryTouched, setCategoryTouched] = useState(false);
-  const [category, setCategory] = useState('Wi-Fi and IT');
   const [location, setLocation] = useState('');
   const [urgency, setUrgency] = useState<'Low' | 'Medium' | 'High'>('Medium');
   const [description, setDescription] = useState('');
@@ -32,7 +26,10 @@ export const SubmitComplaintPage: React.FC = () => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
+  const [submittedResult, setSubmittedResult] = useState<{
+    ticketId: string;
+    category: string;
+  } | null>(null);
   const [copiedTicket, setCopiedTicket] = useState(false);
 
   // Compact Campus Feedback section (matching Stitch Screen 4)
@@ -46,12 +43,10 @@ export const SubmitComplaintPage: React.FC = () => {
     const query = `${title} ${description}`.toLowerCase().trim();
     if (query.length < 6) {
       setSimilarIssue(null);
-      setSuggestedCategory(null);
       return;
     }
 
     const timer = setTimeout(() => {
-      // 1. Smart duplicate detection against open public issues
       const words = query.split(/\s+/).filter((w) => w.length >= 4);
       if (words.length > 0 && !dismissedHint) {
         const match = publicComplaints.find((issue) => {
@@ -63,28 +58,10 @@ export const SubmitComplaintPage: React.FC = () => {
           match ? { ticketId: match.ticketId, title: match.title } : null
         );
       }
-
-      // 2. Smart category hint
-      if (!categoryTouched) {
-        const rules: [string, string[]][] = [
-          ['Wi-Fi and IT', ['wifi', 'wi-fi', 'internet', 'router', 'network', 'projector', 'computer']],
-          ['Hostel', ['hostel', 'room', 'warden', 'bed', 'mess', 'washroom', 'geyser']],
-          ['Canteen', ['canteen', 'food', 'cafeteria', 'hygiene', 'meal']],
-          ['Transportation', ['bus', 'shuttle', 'transport', 'parking', 'route']],
-          ['Safety', ['security', 'guard', 'camera', 'cctv', 'lighting', 'harassment']],
-          ['Academics', ['exam', 'grade', 'timetable', 'lecture', 'lab', 'faculty']],
-          ['Infrastructure', ['ac', 'fan', 'water', 'cooler', 'roof', 'leak', 'chair', 'elevator']],
-          ['Administration', ['id card', 'certificate', 'fee', 'office', 'scholarship']],
-        ];
-        const found = rules.find(([, kws]) =>
-          kws.some((kw) => query.includes(kw))
-        );
-        setSuggestedCategory(found && found[0] !== category ? found[0] : null);
-      }
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [title, description, publicComplaints, dismissedHint, categoryTouched, category]);
+  }, [title, description, publicComplaints, dismissedHint]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
@@ -142,9 +119,8 @@ export const SubmitComplaintPage: React.FC = () => {
     e.preventDefault();
     if (!title.trim() || !location.trim() || !description.trim()) return;
     setIsSaving(true);
-    const ticketId = await createComplaint({
+    const result = await createComplaint({
       title,
-      category,
       location,
       urgency,
       description,
@@ -153,8 +129,8 @@ export const SubmitComplaintPage: React.FC = () => {
       photoUrl: photoPreview,
     });
     setIsSaving(false);
-    if (ticketId) {
-      setSubmittedTicketId(ticketId);
+    if (result) {
+      setSubmittedResult(result);
     }
   };
 
@@ -193,7 +169,7 @@ export const SubmitComplaintPage: React.FC = () => {
           aria-label="Submit Complaint Form"
           className="w-full max-w-3xl glass-panel rounded-xl overflow-hidden flex flex-col"
         >
-          {submittedTicketId ? (
+          {submittedResult ? (
             <div className="p-8 sm:p-10 flex flex-col items-center text-center gap-5 animate-fadeIn">
               <div className="w-12 h-12 rounded-full border border-[#7C3AED]/30 bg-[#7C3AED]/10 flex items-center justify-center">
                 <svg
@@ -221,14 +197,18 @@ export const SubmitComplaintPage: React.FC = () => {
                     : 'You can track every status update in real time from My Complaints.'}
                 </p>
               </div>
-              <div className="inline-flex items-center gap-3 px-4 py-2.5 border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#13111C]">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-[12px] font-semibold text-[#7C3AED]">
+                <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>Auto-Categorized: {submittedResult.category}</span>
+              </div>
+              <div className="inline-flex items-center gap-3 px-4 py-2.5 border border-[#E4E2EC] dark:border-[#262236] bg-[#F7F6FA] dark:bg-[#13111C] rounded-xl">
                 <span className="font-mono tabular-nums text-[15px] font-bold text-[#09070F] dark:text-white">
-                  {submittedTicketId}
+                  {submittedResult.ticketId}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard?.writeText(submittedTicketId);
+                    navigator.clipboard?.writeText(submittedResult.ticketId);
                     setCopiedTicket(true);
                     setTimeout(() => setCopiedTicket(false), 2000);
                   }}
@@ -240,8 +220,10 @@ export const SubmitComplaintPage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => navigate('my-complaints', submittedTicketId)}
-                  className="group font-ui h-10 px-5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
+                  onClick={() =>
+                    navigate('my-complaints', submittedResult.ticketId)
+                  }
+                  className="group font-ui h-10 px-5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
                 >
                   <span>View in My Complaints</span>
                   <span className="group-hover:translate-x-0.5 transition-transform">→</span>
@@ -249,14 +231,14 @@ export const SubmitComplaintPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSubmittedTicketId(null);
+                    setSubmittedResult(null);
                     setTitle('');
                     setLocation('');
                     setDescription('');
                     setPhotoPreview('');
                     setPhotoMeta('');
                   }}
-                  className="font-ui h-10 px-5 rounded-lg border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium text-[#09070F] dark:text-white hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#7C3AED]/8 transition-all duration-150 ease-out active:scale-[0.98]"
+                  className="font-ui h-10 px-5 rounded-xl border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium text-[#09070F] dark:text-white hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#7C3AED]/8 transition-all duration-150 ease-out active:scale-[0.98]"
                 >
                   Submit Another Issue
                 </button>
@@ -395,62 +377,29 @@ export const SubmitComplaintPage: React.FC = () => {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="cv-category"
-                  className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted"
-                >
-                  Category
-                </label>
-                <select
-                  id="cv-category"
-                  value={category}
-                  onChange={(e) => {
-                    setCategory(e.target.value);
-                    setCategoryTouched(true);
-                    setSuggestedCategory(null);
-                  }}
-                  className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
-                >
-                  {COMPLAINT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                {suggestedCategory && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCategory(suggestedCategory);
-                      setCategoryTouched(true);
-                      setSuggestedCategory(null);
-                    }}
-                    className="mt-1 self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#7C3AED]/10 text-[#7C3AED] text-[11px] font-semibold hover:bg-[#7C3AED]/20 transition-colors"
-                  >
-                    <Sparkles className="w-3 h-3" strokeWidth={1.5} />
-                    <span>Suggested: {suggestedCategory}</span>
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="cv-location"
-                  className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted"
-                >
-                  Campus Location / Building
-                </label>
-                <input
-                  id="cv-location"
-                  type="text"
-                  required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="e.g., Academic Block B, 2nd Floor"
-                  className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
-                />
-              </div>
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor="cv-location"
+                className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted"
+              >
+                Campus Location / Building
+              </label>
+              <input
+                id="cv-location"
+                type="text"
+                required
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="e.g., Academic Block B, 2nd Floor"
+                className="h-10 w-full rounded-lg border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
+              />
+            </div>
+
+            <div className="glass-panel rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-[12px] text-[#524F63] dark:text-[#9A96AD]">
+              <Sparkles className="w-4 h-4 text-[#7C3AED] shrink-0" strokeWidth={1.5} />
+              <span>
+                Category &amp; department routing are detected automatically from your title and description upon submission.
+              </span>
             </div>
 
             <div className="flex flex-col gap-1">

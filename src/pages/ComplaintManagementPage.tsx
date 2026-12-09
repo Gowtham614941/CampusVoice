@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Shield, X, ArrowRight, Lock, ThumbsUp, AlertTriangle, Clock } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Search, Shield, X, ArrowRight, Lock, ThumbsUp, AlertTriangle, Clock, Trash2, Loader2 } from 'lucide-react';
 import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
@@ -18,6 +19,7 @@ export const ComplaintManagementPage: React.FC = () => {
     selectedTicketId,
     setSelectedTicketId,
     updateComplaintByAdmin,
+    deleteComplaint,
     isLoadingData,
   } = useCampusVoice();
 
@@ -91,7 +93,22 @@ export const ComplaintManagementPage: React.FC = () => {
   const [targetResolutionAt, setTargetResolutionAt] = useState<string>('');
   const [targetNote, setTargetNote] = useState('');
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
+  const [deleteConfirmTicketId, setDeleteConfirmTicketId] = useState<string | null>(null);
+  const [isDeletingTicket, setIsDeletingTicket] = useState(false);
   const customDateInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleConfirmAdminDelete = async () => {
+    if (!deleteConfirmTicketId) return;
+    setIsDeletingTicket(true);
+    const ok = await deleteComplaint(deleteConfirmTicketId);
+    setIsDeletingTicket(false);
+    if (ok) {
+      setDeleteConfirmTicketId(null);
+      if (selectedTicketId === deleteConfirmTicketId) {
+        setSelectedTicketId(null);
+      }
+    }
+  };
 
   useEffect(() => {
     if (activeTicket) {
@@ -467,6 +484,16 @@ export const ComplaintManagementPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <StatusPill status={activeTicket.status} />
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteConfirmTicketId(activeTicket.ticketId)}
+                        aria-label="Delete ticket"
+                        className="w-7 h-7 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-400 inline-flex items-center justify-center hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => setSelectedTicketId(null)}
@@ -705,6 +732,40 @@ export const ComplaintManagementPage: React.FC = () => {
           </aside>
         </div>
       </div>
+
+      {/* Admin Delete Confirmation Modal via Portal */}
+      {deleteConfirmTicketId &&
+        createPortal(
+          <div className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
+            <div className="w-full max-w-md glass-overlay rounded-xl p-6 space-y-4">
+              <h3 className="font-display text-[18px] font-bold tracking-[-0.03em] text-[#09070F] dark:text-white">
+                Delete Complaint
+              </h3>
+              <p className="text-[14px] text-[#524F63] dark:text-[#9A96AD]">
+                Are you sure you want to delete ticket {deleteConfirmTicketId}? This action cannot be undone.
+              </p>
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmTicketId(null)}
+                  className="h-10 px-4 rounded-xl border border-[#E4E2EC] dark:border-[#262236] text-[13px] font-medium hover:border-[#7C3AED]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingTicket}
+                  onClick={handleConfirmAdminDelete}
+                  className="h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                >
+                  {isDeletingTicket && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>Delete Complaint</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </AppShell>
   );
 };

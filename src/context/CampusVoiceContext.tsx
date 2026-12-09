@@ -176,14 +176,13 @@ interface CampusVoiceContextType {
   uploadAttachment: (file: File) => Promise<string>;
   createComplaint: (payload: {
     title: string;
-    category: string;
     location: string;
     urgency: 'Low' | 'Medium' | 'High';
     description: string;
     isAnonymous: boolean;
     isPublic?: boolean;
     photoUrl?: string;
-  }) => Promise<string | null>;
+  }) => Promise<{ ticketId: string; category: string } | null>;
   toggleUpvote: (complaintId: string) => Promise<void>;
   fetchTicketComments: (complaintId: string) => Promise<ComplaintComment[]>;
   postTicketComment: (payload: {
@@ -208,7 +207,6 @@ interface CampusVoiceContextType {
     ticketId: string,
     updates: {
       title: string;
-      category: string;
       location: string;
       urgency: 'Low' | 'Medium' | 'High';
       description: string;
@@ -450,6 +448,19 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
       return { error: error.message };
     }
 
+    if (data.user) {
+      await campusVoiceApi.createStudentFacultyAccount({
+        id: data.user.id,
+        fullName: payload.fullName,
+        email: payload.email,
+        password: payload.password,
+        role: safeRole,
+        rollOrStaffId:
+          payload.meta ||
+          (safeRole === 'faculty_staff' ? 'Faculty / Staff' : 'Student'),
+      });
+    }
+
     if (data.user && data.session) {
       try {
         const profile = (await campusVoiceApi.fetchProfile(
@@ -488,7 +499,11 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
   const updateUserProfile = async (updates: Partial<UserProfile>) => {
     if (!currentUser) return false;
     try {
-      await campusVoiceApi.updateProfile(currentUser.id, updates);
+      await campusVoiceApi.updateProfile(
+        currentUser.id,
+        updates,
+        currentUser.dbRole
+      );
       setCurrentUser((prev) => (prev ? { ...prev, ...updates } : null));
       showToast('Profile updated.');
       return true;
@@ -504,7 +519,6 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const createComplaint = async (payload: {
     title: string;
-    category: string;
     location: string;
     urgency: 'Low' | 'Medium' | 'High';
     description: string;
@@ -514,10 +528,10 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
   }) => {
     if (!currentUser) return null;
     try {
-      const ticketId = await campusVoiceApi.createComplaint(payload, currentUser);
+      const result = await campusVoiceApi.createComplaint(payload, currentUser);
       await refreshFromSupabase();
-      showToast(`Ticket ${ticketId} submitted.`);
-      return ticketId;
+      showToast(`Ticket ${result.ticketId} submitted.`);
+      return result;
     } catch (err: unknown) {
       const msg = getFriendlyErrorMessage(err, 'submit_complaint');
       setDbError(msg);
@@ -632,7 +646,6 @@ export const CampusVoiceProvider: React.FC<{ children: React.ReactNode }> = ({
     ticketId: string,
     updates: {
       title: string;
-      category: string;
       location: string;
       urgency: 'Low' | 'Medium' | 'High';
       description: string;
