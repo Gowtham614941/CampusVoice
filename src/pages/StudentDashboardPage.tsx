@@ -26,8 +26,8 @@ export const StudentDashboardPage: React.FC = () => {
   const [reopenMode, setReopenMode] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
 
-  // Show student's own tickets
-  const sourceTickets = myComplaints.length > 0 ? myComplaints : complaints;
+  // Show only the logged-in user's own tickets
+  const sourceTickets = myComplaints;
 
   const totalSubmitted = sourceTickets.length;
   const inProgressCount = sourceTickets.filter(

@@ -126,7 +126,7 @@ export const MyComplaintsPage: React.FC = () => {
     }
   };
 
-  const sourceTickets = myComplaints.length > 0 ? myComplaints : complaints;
+  const sourceTickets = myComplaints;
   const filterPills = ['All', ...COMPLAINT_STATUSES];
 
   const filteredTickets = sourceTickets.filter((ticket) => {
