@@ -301,7 +301,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         <motion.span
                           layoutId="active-nav-pill"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-full bg-[#7C3AED] border border-[#A78BFA]/45 shadow-[0_4px_14px_-2px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.38)]"
+                          className="absolute inset-0 rounded-full gloss-violet"
                         />
                       )}
                       <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
@@ -332,7 +332,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                         <motion.span
                           layoutId="active-nav-pill"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-full bg-[#7C3AED] border border-[#A78BFA]/45 shadow-[0_4px_14px_-2px_rgba(124,58,237,0.45),inset_0_1px_0_rgba(255,255,255,0.38)]"
+                          className="absolute inset-0 rounded-full gloss-violet"
                         />
                       )}
                       <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
@@ -456,7 +456,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <button
                 type="button"
                 onClick={() => navigate('submit-complaint')}
-                className="inline-flex items-center gap-1.5 h-8 px-3.5 sm:px-4 rounded-full bg-[#09070F] dark:bg-white text-white dark:text-[#09070F] text-[12px] font-medium hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 shadow-[0_4px_12px_-2px_rgba(9,7,15,0.2)]"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 sm:px-4 rounded-full gloss-violet text-white text-[12px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap shrink-0"
               >
                 <span>+ Raise Complaint</span>
                 <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />

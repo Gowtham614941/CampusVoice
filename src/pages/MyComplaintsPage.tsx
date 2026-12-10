@@ -19,6 +19,9 @@ import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
 import { TicketDiscussion } from '../components/TicketDiscussion';
+import { TicketIdBadge } from '../components/TicketIdBadge';
+import { EvidenceLightbox } from '../components/EvidenceLightbox';
+import { GlassSkeletonList, GlassEmptyState } from '../components/GlassSkeleton';
 import { getTargetCountdown } from '../utils/countdown';
 import {
   COMPLAINT_STATUSES,
@@ -68,6 +71,7 @@ export const MyComplaintsPage: React.FC = () => {
   // Delete Modal State
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
   const openEditModal = (ticket: Complaint) => {
     setEditingTicket(ticket);
@@ -164,8 +168,8 @@ export const MyComplaintsPage: React.FC = () => {
 
   return (
     <AppShell portalLabel="Student Portal">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
+      <div className="max-w-7xl mx-auto flex flex-col gap-6 sm:gap-7">
+        <div className="flex flex-col gap-1.5 border-b border-light-border-subtle dark:border-dark-border-subtle pb-4">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
             01B / Live Status Tracking
           </span>
@@ -197,7 +201,7 @@ export const MyComplaintsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {filterPills.map((pill) => {
               const active = statusFilter === pill;
               return (
@@ -207,7 +211,7 @@ export const MyComplaintsPage: React.FC = () => {
                   onClick={() => setStatusFilter(pill)}
                   className={`px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap ${
                     active
-                      ? 'bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark hover:opacity-90'
+                      ? 'gloss-violet text-white'
                       : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                   }`}
                 >
@@ -222,27 +226,26 @@ export const MyComplaintsPage: React.FC = () => {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left 7 Columns: Ticket List */}
           <div
-            className={`lg:col-span-7 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle divide-y divide-light-border-subtle dark:divide-dark-border-subtle ${
+            className={`lg:col-span-7 glass-panel rounded-xl overflow-hidden divide-y divide-light-border-subtle dark:divide-dark-border-subtle ${
               mobileDetailOpen ? 'hidden lg:block' : 'block'
             }`}
           >
             {isLoadingData ? (
-              <div className="p-10 text-center text-[13px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                Loading tickets...
-              </div>
+              <GlassSkeletonList rows={4} />
             ) : filteredTickets.length === 0 ? (
-              <div className="p-10 text-center flex flex-col items-center gap-3">
-                <p className="text-[14px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                  No tickets found.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('submit-complaint')}
-                  className="h-9 px-4 rounded-full bg-accent-indigo text-white text-[12px] font-medium"
-                >
-                  + Submit a Complaint
-                </button>
-              </div>
+              <GlassEmptyState
+                title="No complaints found"
+                description="You haven't filed any complaints matching this filter yet."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => navigate('submit-complaint')}
+                    className="h-9 px-4 rounded-xl gloss-violet text-white text-[12px] font-semibold"
+                  >
+                    + Submit a Complaint
+                  </button>
+                }
+              />
             ) : (
               filteredTickets.map((ticket) => {
                 const isSelected = activeTicket?.ticketId === ticket.ticketId;
@@ -257,7 +260,7 @@ export const MyComplaintsPage: React.FC = () => {
                         handleSelectTicket(ticket.ticketId);
                       }
                     }}
-                    className={`p-4 flex flex-col gap-2 cursor-pointer transition-colors ${
+                    className={`p-4 sm:p-5 flex flex-col gap-2.5 cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-light-surface-tint dark:bg-dark-surface-canvas'
                         : 'hover:bg-light-surface-tint/60 dark:hover:bg-dark-surface-canvas/60'
@@ -318,9 +321,12 @@ export const MyComplaintsPage: React.FC = () => {
 
               <div className="p-5 border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
-                    {activeTicket.category} • {activeTicket.ticketId}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <TicketIdBadge ticketId={activeTicket.ticketId} />
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                      {activeTicket.category}
+                    </span>
+                  </div>
                   <div className="flex items-center gap-2">
                     <StatusPill status={activeTicket.status} />
                     {(activeTicket.status === 'Submitted' ||
@@ -368,7 +374,7 @@ export const MyComplaintsPage: React.FC = () => {
                   {activeTicket.description}
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1.5 text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
                   <div className="flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-accent-indigo shrink-0" strokeWidth={1.5} />
                     <span className="truncate">{activeTicket.location}</span>
@@ -401,12 +407,18 @@ export const MyComplaintsPage: React.FC = () => {
                 })()}
 
                 {activeTicket.photoUrl && (
-                  <img
-                    src={activeTicket.photoUrl}
-                    alt={`Evidence for ${activeTicket.ticketId}`}
-                    className="w-full h-40 object-cover border border-light-border-subtle dark:border-dark-border-subtle mt-2"
-                    referrerPolicy="no-referrer"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(activeTicket.photoUrl || null)}
+                    className="w-full text-left group relative overflow-hidden rounded-xl border border-light-border-subtle dark:border-dark-border-subtle mt-2"
+                  >
+                    <img
+                      src={activeTicket.photoUrl}
+                      alt={`Evidence for ${activeTicket.ticketId}`}
+                      className="w-full h-40 object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                      referrerPolicy="no-referrer"
+                    />
+                  </button>
                 )}
               </div>
 
@@ -468,11 +480,11 @@ export const MyComplaintsPage: React.FC = () => {
 
                 {activeTicket.status === 'Resolved' && (
                   <div className="pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => verifyAndCloseTicket(activeTicket.ticketId)}
-                        className="h-10 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium inline-flex items-center justify-center gap-1.5"
+                        className="h-10 rounded-xl gloss-violet text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
                       >
                         <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} />
                         <span>Verify &amp; Close</span>
@@ -589,7 +601,7 @@ export const MyComplaintsPage: React.FC = () => {
                       onClick={() => setEditUrgency(u)}
                       className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                         editUrgency === u
-                          ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                          ? 'gloss-violet text-white'
                           : 'border-[#E4E2EC] dark:border-[#262236] text-[#524F63] dark:text-[#9A96AD] hover:border-[#7C3AED]'
                       }`}
                     >
@@ -650,7 +662,7 @@ export const MyComplaintsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isUpdating}
-                  className="h-10 px-5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                  className="h-10 px-5 rounded-lg gloss-violet text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                 >
                   {isUpdating && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Save Changes</span>
@@ -695,6 +707,11 @@ export const MyComplaintsPage: React.FC = () => {
         </div>,
           document.body
         )}
+      <EvidenceLightbox
+        src={lightboxSrc}
+        title={activeTicket ? `Evidence · ${activeTicket.ticketId}` : 'Evidence Photo'}
+        onClose={() => setLightboxSrc(null)}
+      />
     </AppShell>
   );
 };

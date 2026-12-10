@@ -170,7 +170,7 @@ export const AdminUsersPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
-                className="h-9 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
+                className="h-9 px-4 rounded-xl gloss-violet text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
               >
                 <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Add Coordinator</span>
@@ -322,7 +322,7 @@ export const AdminUsersPage: React.FC = () => {
                                 type="button"
                                 disabled={savingId === u.id}
                                 onClick={() => handleUpdateRole(u)}
-                                className="h-9 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                                className="h-9 px-4 rounded-xl gloss-violet text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                               >
                                 {savingId === u.id && (
                                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -444,7 +444,7 @@ export const AdminUsersPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isCreating}
-                    className="h-10 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                    className="h-10 px-4 rounded-xl gloss-violet text-white text-[13px] font-semibold inline-flex items-center gap-2 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                   >
                     {isCreating && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>Create Coordinator</span>

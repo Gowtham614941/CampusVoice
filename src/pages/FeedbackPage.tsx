@@ -43,8 +43,8 @@ export const FeedbackPage: React.FC = () => {
       portalLabel="Grievance Intake"
       rightSubtext="Rate campus services and share suggestions with campus administration."
     >
-      <div className="flex flex-col items-center gap-6">
-        <div className="w-full max-w-[740px] flex flex-col gap-1 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
+      <div className="max-w-3xl mx-auto flex flex-col items-center gap-6 sm:gap-8">
+        <div className="w-full max-w-[740px] flex flex-col gap-1.5 border-b border-light-border-subtle dark:border-dark-border-subtle pb-4">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
             02B / Campus Quality Ratings
           </span>
@@ -56,7 +56,7 @@ export const FeedbackPage: React.FC = () => {
         {/* Campus Feedback Card (740px) */}
         <section
           aria-label="Campus Feedback"
-          className="w-full max-w-3xl glass-panel rounded-xl p-6 sm:p-7 flex flex-col gap-4"
+          className="w-full max-w-3xl glass-panel rounded-xl p-6 sm:p-7 flex flex-col gap-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
             <div className="flex flex-col gap-1">
@@ -79,7 +79,7 @@ export const FeedbackPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {FEEDBACK_SERVICES.map((service) => (
               <button
                 key={service}
@@ -87,7 +87,7 @@ export const FeedbackPage: React.FC = () => {
                 onClick={() => setSelectedService(service)}
                 className={`px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                   selectedService === service
-                    ? 'bg-accent-indigo hover:bg-[#6D28D9] text-on-accent-indigo'
+                    ? 'gloss-violet text-white'
                     : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                 }`}
               >
@@ -96,7 +96,7 @@ export const FeedbackPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-1" role="group" aria-label="Service rating">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Service rating">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -116,7 +116,7 @@ export const FeedbackPage: React.FC = () => {
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               required
@@ -129,7 +129,7 @@ export const FeedbackPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium shrink-0 hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+              className="h-10 px-6 rounded-full gloss-violet text-white text-[12px] font-semibold shrink-0 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
             >
               {isSaving ? 'Saving...' : 'Submit Feedback'}
             </button>

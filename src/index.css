@@ -30,9 +30,9 @@
   --color-rose-accent: #E11D48;
   --color-on-rose-accent: #FFFFFF;
 
-  --color-light-surface-canvas: #FFFFFF;
+  --color-light-surface-canvas: #F6F7FB;
   --color-light-surface: #FFFFFF;
-  --color-light-surface-tint: #F7F6FA;
+  --color-light-surface-tint: #EEF0F8;
   --color-light-on-surface: #09070F;
   --color-light-on-surface-muted: #524F63;
   --color-light-border-subtle: #E4E2EC;
@@ -71,38 +71,160 @@
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.58);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(228, 226, 236, 0.85);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95), 0 8px 28px -10px rgba(9, 7, 15, 0.08);
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(255, 255, 255, 0.62) 55%,
+      rgba(246, 247, 251, 0.68) 100%);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 0 rgba(9, 7, 15, 0.04),
+    0 12px 32px -12px rgba(9, 7, 15, 0.12);
 }
 
 html.dark .glass-panel {
-  background: rgba(19, 17, 28, 0.52);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.09) 0%,
+      rgba(19, 17, 28, 0.58) 48%,
+      rgba(14, 12, 22, 0.66) 100%);
+  backdrop-filter: blur(26px) saturate(200%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 16px 38px -12px rgba(0, 0, 0, 0.65);
 }
 
 .glass-overlay {
-  background: rgba(255, 255, 255, 0.9);
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.88) 100%);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
   border: 1px solid rgba(228, 226, 236, 0.95);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 1), 0 16px 40px -10px rgba(9, 7, 15, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 20px 44px -10px rgba(9, 7, 15, 0.18);
 }
 
 html.dark .glass-overlay {
-  background: rgba(20, 17, 31, 0.92);
+  background: linear-gradient(180deg,
+      rgba(32, 27, 49, 0.94) 0%,
+      rgba(18, 15, 28, 0.94) 100%);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2), 0 20px 48px -10px rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    0 24px 52px -10px rgba(0, 0, 0, 0.8);
+}
+
+.gloss-violet {
+  background: linear-gradient(155deg, #6366F1 0%, #7C3AED 48%, #5B21B6 100%);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.18),
+    0 12px 28px -8px rgba(124, 58, 237, 0.45);
+}
+
+.gloss-violet:hover {
+  background: linear-gradient(155deg, #6D28D9 0%, #7C3AED 55%, #4C1D95 100%);
+}
+
+.glass-card-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.glass-card-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(8, 145, 178, 0.26) 0%,
+    rgba(2, 132, 199, 0.14) 36%,
+    rgba(124, 58, 237, 0.12) 60%,
+    transparent 74%
+  );
+  transition: opacity 220ms ease-out;
+}
+
+.glass-card-interactive:hover {
+  border-color: rgba(8, 145, 178, 0.55);
+}
+
+.glass-card-interactive:hover::after {
+  opacity: 1;
+}
+
+/* Project-wide cursor-following Ice Cyan illumination */
+.cursor-cyan-backdrop {
+  opacity: 0;
+  background: radial-gradient(
+    520px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(8, 145, 178, 0.28) 0%,
+    rgba(2, 132, 199, 0.16) 32%,
+    rgba(124, 58, 237, 0.09) 56%,
+    transparent 74%
+  );
+  transition: opacity 280ms ease-out;
+}
+
+html.dark .cursor-cyan-backdrop {
+  background: radial-gradient(
+    540px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(6, 182, 212, 0.28) 0%,
+    rgba(8, 145, 178, 0.18) 34%,
+    rgba(124, 58, 237, 0.11) 58%,
+    transparent 76%
+  );
+}
+
+.cursor-cyan-aura {
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(8, 145, 178, 0.15) 0%,
+    rgba(2, 132, 199, 0.06) 48%,
+    transparent 75%
+  );
+  transition: opacity 240ms ease-out;
+}
+
+html.dark .cursor-cyan-aura {
+  background: radial-gradient(
+    240px circle at var(--cursor-x, -999px) var(--cursor-y, -999px),
+    rgba(6, 182, 212, 0.15) 0%,
+    rgba(8, 145, 178, 0.07) 48%,
+    transparent 75%
+  );
+}
+
+.cursor-cyan-backdrop[data-active="true"],
+.cursor-cyan-aura[data-active="true"] {
+  opacity: 1;
+}
+
+@media (hover: none),
+(pointer: coarse),
+(prefers-reduced-motion: reduce) {
+
+  .cursor-cyan-backdrop,
+  .cursor-cyan-aura {
+    display: none;
+  }
 }
 
 @layer base {
+
   html,
   body {
     font-family: "Josefin Sans", sans-serif;
@@ -114,6 +236,7 @@ html.dark .glass-overlay {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -124,6 +247,7 @@ html.dark .glass-overlay {
     opacity: 0;
     transform: translate3d(0, 4px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -134,6 +258,7 @@ html.dark .glass-overlay {
   from {
     stroke-dashoffset: 36;
   }
+
   to {
     stroke-dashoffset: 0;
   }
@@ -143,6 +268,7 @@ html.dark .glass-overlay {
   from {
     transform: scaleX(1);
   }
+
   to {
     transform: scaleX(0);
   }
@@ -169,6 +295,7 @@ html.dark .glass-overlay {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

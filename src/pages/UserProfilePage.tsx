@@ -258,7 +258,7 @@ export const UserProfilePage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="h-10 px-5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                className="h-10 px-5 rounded-lg gloss-violet text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
               >
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
@@ -318,7 +318,7 @@ export const UserProfilePage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isUpdatingEmail}
-                      className="h-10 px-4 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                      className="h-10 px-4 rounded-lg gloss-violet text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                     >
                       {isUpdatingEmail ? 'Sending...' : 'Send Verification'}
                     </button>

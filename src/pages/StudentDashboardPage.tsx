@@ -72,8 +72,9 @@ export const StudentDashboardPage: React.FC = () => {
 
   return (
     <AppShell portalLabel="Student Portal">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-7">
       {/* Swiss Asymmetric Hero Header Row (Stitch Screen 3) */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-light-border-subtle dark:border-dark-border-subtle pb-4">
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-light-border-subtle dark:border-dark-border-subtle pb-5">
         <div className="flex flex-col gap-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
             01 / Overview
@@ -87,7 +88,7 @@ export const StudentDashboardPage: React.FC = () => {
           onClick={() => navigate('submit-complaint')}
           className="inline-flex items-center gap-3 group w-fit focus:outline-none"
         >
-          <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark transition-transform duration-150 group-hover:translate-x-0.5">
+          <span className="inline-flex items-center justify-center w-12 h-12 rounded-full gloss-violet text-white transition-transform duration-150 group-hover:translate-x-0.5">
             <ArrowRight className="w-5 h-5" strokeWidth={1.5} />
           </span>
           <span className="text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
@@ -99,9 +100,9 @@ export const StudentDashboardPage: React.FC = () => {
       {/* Top KPI Strip (4 equal cards) */}
       <section
         aria-label="Complaint summary metrics"
-        className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch"
       >
-        <article className="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col justify-between gap-2">
+        <article className="h-full glass-panel glass-card-interactive rounded-xl p-4 flex flex-col justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Total Submitted
           </span>
@@ -109,7 +110,7 @@ export const StudentDashboardPage: React.FC = () => {
             {String(totalSubmitted).padStart(2, '0')}
           </span>
         </article>
-        <article className="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col justify-between gap-2">
+        <article className="h-full glass-panel glass-card-interactive rounded-xl p-4 flex flex-col justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
             In Progress
           </span>
@@ -117,7 +118,7 @@ export const StudentDashboardPage: React.FC = () => {
             {String(inProgressCount).padStart(2, '0')}
           </span>
         </article>
-        <article className="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col justify-between gap-2">
+        <article className="h-full glass-panel glass-card-interactive rounded-xl p-4 flex flex-col justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Resolved
           </span>
@@ -125,7 +126,7 @@ export const StudentDashboardPage: React.FC = () => {
             {String(resolvedCount).padStart(2, '0')}
           </span>
         </article>
-        <article className="h-full bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-4 flex flex-col justify-between gap-2">
+        <article className="h-full glass-panel glass-card-interactive rounded-xl p-4 flex flex-col justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
             Pending Verification
           </span>
@@ -140,7 +141,7 @@ export const StudentDashboardPage: React.FC = () => {
         {/* Left (8 cols): My Complaints */}
         <div
           id="my-complaints"
-          className="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle flex flex-col"
+          className="lg:col-span-8 glass-panel rounded-xl overflow-hidden flex flex-col"
         >
           <div className="p-4 border-b border-light-border-subtle dark:border-dark-border-subtle flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -163,7 +164,7 @@ export const StudentDashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-wrap items-center gap-2">
               {['All', 'In Review', 'Assigned', 'Resolved', 'Closed'].map(
                 (st) => {
                   const active = statusFilter === st;
@@ -172,7 +173,7 @@ export const StudentDashboardPage: React.FC = () => {
                   if (active || st === 'All') {
                     if (active) {
                       pillClass =
-                        'bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark';
+                        'gloss-violet text-white';
                     }
                   } else if (st === 'In Review') {
                     pillClass =
@@ -212,7 +213,7 @@ export const StudentDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('submit-complaint')}
-                  className="px-4 py-2 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98]"
+                  className="px-4 py-2 rounded-full gloss-violet text-white text-[12px] font-semibold transition-all duration-150 ease-out active:scale-[0.98]"
                 >
                   + Submit First Complaint →
                 </button>
@@ -266,8 +267,8 @@ export const StudentDashboardPage: React.FC = () => {
         </div>
 
         {/* Right (4 cols): Deep Indigo Callout + Active Ticket Timeline */}
-        <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className="rounded-none bg-accent-indigo text-on-accent-indigo p-6 flex flex-col gap-3">
+        <div className="lg:col-span-4 flex flex-col gap-6">
+          <div className="rounded-2xl gloss-violet text-on-accent-indigo p-6 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5" strokeWidth={1.5} />
               <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-on-accent-indigo">
@@ -286,7 +287,7 @@ export const StudentDashboardPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle p-6 flex flex-col gap-4">
+          <div className="glass-panel rounded-xl p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[18px] font-semibold tracking-[-0.36px] text-light-on-surface dark:text-dark-on-surface">
                 Ticket Timeline
@@ -316,12 +317,12 @@ export const StudentDashboardPage: React.FC = () => {
                 </ol>
 
                 {activeTicket.status === 'Resolved' && (
-                  <div className="flex flex-col gap-2 pt-2 border-t border-light-border-subtle dark:border-dark-border-subtle">
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="flex flex-col gap-2.5 pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle">
+                    <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => verifyAndCloseTicket(activeTicket.ticketId)}
-                        className="h-10 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium"
+                        className="h-10 rounded-xl gloss-violet text-white text-[12px] font-semibold transition-all duration-150 ease-out active:scale-[0.98]"
                       >
                         Verify &amp; Close
                       </button>
@@ -358,6 +359,7 @@ export const StudentDashboardPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </div>
     </AppShell>
   );
 };

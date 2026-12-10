@@ -5,6 +5,8 @@ import { useCampusVoice, Complaint } from '../context/CampusVoiceContext';
 import { AppShell } from '../components/AppShell';
 import { StatusPill } from '../components/StatusPill';
 import { TicketDiscussion } from '../components/TicketDiscussion';
+import { TicketIdBadge } from '../components/TicketIdBadge';
+import { EvidenceLightbox } from '../components/EvidenceLightbox';
 import { getTargetCountdown } from '../utils/countdown';
 import {
   COMPLAINT_CATEGORIES,
@@ -95,6 +97,7 @@ export const ComplaintManagementPage: React.FC = () => {
   const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [deleteConfirmTicketId, setDeleteConfirmTicketId] = useState<string | null>(null);
   const [isDeletingTicket, setIsDeletingTicket] = useState(false);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const customDateInputRef = React.useRef<HTMLInputElement>(null);
 
   const handleConfirmAdminDelete = async () => {
@@ -191,7 +194,12 @@ export const ComplaintManagementPage: React.FC = () => {
             </p>
           </div>
         </div>
-      </AppShell>
+        <EvidenceLightbox
+        src={lightboxSrc}
+        title={activeTicket ? `Evidence · ${activeTicket.ticketId}` : 'Evidence Photo'}
+        onClose={() => setLightboxSrc(null)}
+      />
+    </AppShell>
     );
   }
 
@@ -217,10 +225,10 @@ export const ComplaintManagementPage: React.FC = () => {
           : 'Filter, inspect, assign departments, and resolve campus grievances.'
       }
     >
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-7">
         {/* Unified Glass Filter & Search Toolbar */}
-        <section className="glass-panel rounded-xl p-5 space-y-4">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <section className="glass-panel rounded-xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1.5">
             {statusTabs.map((tab) => {
               const active = statusFilter === tab;
               const count = getTabCount(tab);
@@ -231,7 +239,7 @@ export const ComplaintManagementPage: React.FC = () => {
                   onClick={() => setStatusFilter(tab)}
                   className={`px-3.5 py-1.5 rounded-full text-[12px] font-ui font-medium inline-flex items-center gap-1.5 whitespace-nowrap transition-all duration-150 ease-out active:scale-[0.98] ${
                     active
-                      ? 'bg-[#7C3AED] text-white font-semibold'
+                      ? 'gloss-violet text-white font-semibold'
                       : 'bg-white/55 dark:bg-white/[0.04] border border-[#09070F]/[0.08] dark:border-white/[0.12] text-[#524F63] dark:text-[#9A96AD] hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                   }`}
                 >
@@ -262,7 +270,7 @@ export const ComplaintManagementPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
             <div className={`relative ${isAdmin ? 'lg:col-span-5' : 'lg:col-span-8'}`}>
               <Search
                 className="w-4 h-4 text-[#524F63] dark:text-[#9A96AD] absolute left-3 top-1/2 -translate-y-1/2"
@@ -378,7 +386,7 @@ export const ComplaintManagementPage: React.FC = () => {
                         >
                           <td className="py-3.5 px-4 font-mono tabular-nums font-semibold text-[#7C3AED] whitespace-nowrap">
                             <div className="flex items-center gap-2">
-                              <span>{t.ticketId}</span>
+                              <TicketIdBadge ticketId={t.ticketId} />
                               {(t.upvotesCount || 0) > 0 && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#7C3AED]/15 text-[#7C3AED] text-[10px] font-semibold">
                                   <ThumbsUp className="w-2.5 h-2.5" strokeWidth={1.5} />
@@ -474,10 +482,8 @@ export const ComplaintManagementPage: React.FC = () => {
             ) : (
               <>
                 <div className="flex items-start justify-between gap-2 border-b border-[#E4E2EC] dark:border-[#262236] pb-3">
-                  <div className="min-w-0">
-                    <span className="font-mono tabular-nums text-[11px] font-semibold text-[#7C3AED]">
-                      {activeTicket.ticketId}
-                    </span>
+                  <div className="min-w-0 space-y-1">
+                    <TicketIdBadge ticketId={activeTicket.ticketId} />
                     <h2 className="font-display text-[17px] font-bold tracking-[-0.03em] truncate">
                       {activeTicket.title}
                     </h2>
@@ -529,11 +535,17 @@ export const ComplaintManagementPage: React.FC = () => {
                 </p>
 
                 {activeTicket.photoUrl && (
-                  <img
-                    src={activeTicket.photoUrl}
-                    alt={`Evidence for ${activeTicket.ticketId}`}
-                    className="w-full h-36 object-cover rounded-lg border border-[#E4E2EC] dark:border-[#262236]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(activeTicket.photoUrl || null)}
+                    className="w-full text-left group relative overflow-hidden rounded-xl border border-[#E4E2EC] dark:border-[#262236]"
+                  >
+                    <img
+                      src={activeTicket.photoUrl}
+                      alt={`Evidence for ${activeTicket.ticketId}`}
+                      className="w-full h-36 object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+                    />
+                  </button>
                 )}
 
                 <div className="space-y-1">
@@ -557,7 +569,7 @@ export const ComplaintManagementPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-3 pt-2 border-t border-[#E4E2EC] dark:border-[#262236]">
+                <div className="space-y-4 pt-3 border-t border-[#E4E2EC] dark:border-[#262236]">
                   <div className="flex flex-col gap-1">
                     <label
                       htmlFor="inspector-dept"
@@ -634,7 +646,7 @@ export const ComplaintManagementPage: React.FC = () => {
                           onClick={() => applyPresetHours(p.hours, p.label)}
                           className={`px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors disabled:opacity-50 ${
                             selectedPreset === p.label
-                              ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                              ? 'gloss-violet text-white'
                               : 'border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] hover:border-[#7C3AED] hover:text-[#7C3AED]'
                           }`}
                         >
@@ -651,7 +663,7 @@ export const ComplaintManagementPage: React.FC = () => {
                         }}
                         className={`px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors disabled:opacity-50 ${
                           selectedPreset === 'custom'
-                            ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                            ? 'gloss-violet text-white'
                             : 'border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] hover:border-[#7C3AED] hover:text-[#7C3AED]'
                         }`}
                       >
@@ -715,7 +727,7 @@ export const ComplaintManagementPage: React.FC = () => {
                       (coordinatorChangedTarget && !targetNote.trim())
                     }
                     onClick={handleSaveDrawer}
-                    className="h-10 w-full rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-10 w-full rounded-xl gloss-violet text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Save &amp; Notify Student
                   </button>
@@ -766,6 +778,11 @@ export const ComplaintManagementPage: React.FC = () => {
           </div>,
           document.body
         )}
+      <EvidenceLightbox
+        src={lightboxSrc}
+        title={activeTicket ? `Evidence · ${activeTicket.ticketId}` : 'Evidence Photo'}
+        onClose={() => setLightboxSrc(null)}
+      />
     </AppShell>
   );
 };

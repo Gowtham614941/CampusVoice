@@ -153,9 +153,9 @@ export const SubmitComplaintPage: React.FC = () => {
       rightSubtext="Report campus issues with optional anonymous identity protection."
     >
       {/* Main Centered 740px Swiss Form + Feedback (Stitch Screen 4) */}
-      <div className="flex flex-col items-center gap-6">
+      <div className="max-w-3xl mx-auto flex flex-col items-center gap-6 sm:gap-8">
         {/* Swiss Asymmetric Header */}
-        <div className="w-full max-w-[740px] flex flex-col gap-1 border-b border-light-border-subtle dark:border-dark-border-subtle pb-3">
+        <div className="w-full max-w-[740px] flex flex-col gap-1.5 border-b border-light-border-subtle dark:border-dark-border-subtle pb-4">
           <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
             02 / Submit &amp; Rate
           </span>
@@ -223,7 +223,7 @@ export const SubmitComplaintPage: React.FC = () => {
                   onClick={() =>
                     navigate('my-complaints', submittedResult.ticketId)
                   }
-                  className="group font-ui h-10 px-5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
+                  className="group font-ui h-10 px-5 rounded-xl gloss-violet text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
                 >
                   <span>View in My Complaints</span>
                   <span className="group-hover:translate-x-0.5 transition-transform">→</span>
@@ -331,7 +331,7 @@ export const SubmitComplaintPage: React.FC = () => {
             </button>
           </div>
 
-          <form className="p-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+          <form className="p-6 sm:p-7 flex flex-col gap-5" onSubmit={handleSubmit}>
             {similarIssue && !dismissedHint && (
               <div className="glass-panel rounded-xl p-3.5 border border-[#7C3AED]/40 flex items-start justify-between gap-3 animate-fadeIn">
                 <div className="flex items-start gap-2.5 text-[12px]">
@@ -406,13 +406,13 @@ export const SubmitComplaintPage: React.FC = () => {
               <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
                 Urgency
               </span>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-3">
                 <button
                   type="button"
                   onClick={() => setUrgency('Low')}
                   className={`h-10 rounded-lg border text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                     urgency === 'Low'
-                      ? 'border-accent-indigo bg-accent-indigo hover:bg-[#6D28D9] text-white'
+                      ? 'gloss-violet text-white'
                       : 'border-light-border-subtle dark:border-dark-border-subtle bg-light-surface-canvas dark:bg-dark-surface-canvas text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-[#7C3AED] hover:text-[#7C3AED] hover:bg-[#7C3AED]/8'
                   }`}
                 >
@@ -517,7 +517,7 @@ export const SubmitComplaintPage: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-light-border-subtle dark:border-dark-border-subtle">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-light-border-subtle dark:border-dark-border-subtle">
               <button
                 type="button"
                 onClick={() => navigate('student-dashboard')}
@@ -528,7 +528,7 @@ export const SubmitComplaintPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSaving}
-                className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium disabled:opacity-60"
+                className="h-10 px-6 rounded-full gloss-violet text-white text-[12px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
               >
                 {isSaving ? 'Submitting...' : 'Submit Complaint →'}
               </button>
@@ -558,7 +558,7 @@ export const SubmitComplaintPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {FEEDBACK_SERVICES.map((srv) => (
               <button
                 key={srv}
@@ -566,7 +566,7 @@ export const SubmitComplaintPage: React.FC = () => {
                 onClick={() => setFeedbackService(srv)}
                 className={`px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 ease-out active:scale-[0.98] ${
                   feedbackService === srv
-                    ? 'bg-accent-indigo hover:bg-[#6D28D9] text-on-accent-indigo'
+                    ? 'gloss-violet text-white'
                     : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle hover:border-[#7C3AED]/60 hover:text-[#7C3AED]'
                 }`}
               >
@@ -595,7 +595,7 @@ export const SubmitComplaintPage: React.FC = () => {
             ))}
           </div>
 
-          <form onSubmit={handleQuickFeedback} className="flex flex-col sm:flex-row gap-2">
+          <form onSubmit={handleQuickFeedback} className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"
               required
@@ -603,11 +603,11 @@ export const SubmitComplaintPage: React.FC = () => {
               onChange={(e) => setFeedbackComment(e.target.value)}
               aria-label="Campus feedback suggestion"
               placeholder="What is working well, and what should we improve?"
-              className="h-10 flex-1 rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] focus:border-light-primary focus:outline-none"
+              className="h-10 flex-1 rounded-lg border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] focus:border-light-primary focus:outline-none"
             />
             <button
               type="submit"
-              className="h-10 px-6 rounded-full bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark text-[12px] font-medium shrink-0 hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98]"
+              className="h-10 px-6 rounded-full gloss-violet text-white text-[12px] font-semibold shrink-0 transition-all duration-150 ease-out active:scale-[0.98]"
             >
               Submit Feedback
             </button>

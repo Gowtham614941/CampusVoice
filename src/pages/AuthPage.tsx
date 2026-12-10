@@ -108,9 +108,9 @@ export const AuthPage: React.FC = () => {
 
       {/* Asymmetric Two-Column Auth Container (max-width 920px) */}
       <main className="flex-1 flex items-center justify-center">
-        <section className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-12 border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface">
-          {/* Left Panel (340px solid Electric Violet block, sharp corners) */}
-          <div className="md:col-span-5 bg-accent-indigo text-on-accent-indigo p-8 flex flex-col justify-between gap-8 rounded-none">
+        <section className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-12 glass-panel rounded-2xl overflow-hidden">
+          {/* Left Panel (Glossy Electric Violet block) */}
+          <div className="md:col-span-5 gloss-violet text-on-accent-indigo p-8 flex flex-col justify-between gap-8">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.6px] text-on-accent-indigo">
@@ -155,11 +155,11 @@ export const AuthPage: React.FC = () => {
           </div>
 
           {/* Right Panel */}
-          <div className="md:col-span-7 p-8 flex flex-col justify-between gap-6 bg-light-surface dark:bg-dark-surface">
+          <div className="md:col-span-7 p-8 flex flex-col justify-between gap-6 bg-transparent">
             <div className="flex flex-col gap-6">
               {/* Segmented Tab Switcher */}
               <div
-                className="grid grid-cols-2 p-1 bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle rounded-md"
+                className="grid grid-cols-2 p-1 glass-panel rounded-xl"
                 role="tablist"
               >
                 <button
@@ -167,10 +167,10 @@ export const AuthPage: React.FC = () => {
                   role="tab"
                   aria-selected={tab === 'login'}
                   onClick={() => setTab('login')}
-                  className={`h-9 rounded-sm text-[12px] font-medium ${
+                  className={`h-9 rounded-lg text-[12px] font-semibold transition-all duration-150 ${
                     tab === 'login'
-                      ? 'bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface dark:text-dark-on-surface'
-                      : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'gloss-violet text-white'
+                      : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-[#09070F] dark:hover:text-white'
                   }`}
                 >
                   Log In
@@ -180,10 +180,10 @@ export const AuthPage: React.FC = () => {
                   role="tab"
                   aria-selected={tab === 'signup'}
                   onClick={() => setTab('signup')}
-                  className={`h-9 rounded-sm text-[12px] font-medium ${
+                  className={`h-9 rounded-lg text-[12px] font-semibold transition-all duration-150 ${
                     tab === 'signup'
-                      ? 'bg-light-surface dark:bg-dark-surface border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface dark:text-dark-on-surface'
-                      : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                      ? 'gloss-violet text-white'
+                      : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-[#09070F] dark:hover:text-white'
                   }`}
                 >
                   Sign Up
@@ -206,7 +206,7 @@ export const AuthPage: React.FC = () => {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="h-10 w-full rounded-sm border border-light-border-subtle dark:border-dark-border-subtle bg-light-surface dark:bg-dark-surface px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none"
+                      className="h-10 w-full rounded-xl border border-[#09070F]/[0.10] dark:border-white/[0.12] bg-white/55 dark:bg-white/[0.04] backdrop-blur-md px-3 text-[14px] text-light-on-surface dark:text-dark-on-surface focus:border-light-primary focus:outline-none transition-colors"
                     />
                   </div>
                 )}
@@ -305,10 +305,10 @@ export const AuthPage: React.FC = () => {
                           key={r.value}
                           type="button"
                           onClick={() => setSelectedRole(r.value)}
-                          className={`px-3 py-1 rounded-full text-[12px] font-medium ${
+                          className={`px-3.5 py-1.5 rounded-xl text-[12px] font-semibold transition-all duration-150 ${
                             selectedRole === r.value
-                              ? 'bg-accent-indigo text-on-accent-indigo'
-                              : 'bg-light-surface-canvas dark:bg-dark-surface-canvas border border-light-border-subtle dark:border-dark-border-subtle text-light-on-surface-muted dark:text-dark-on-surface-muted'
+                              ? 'gloss-violet text-white'
+                              : 'bg-white/55 dark:bg-white/[0.04] border border-[#09070F]/[0.10] dark:border-white/[0.12] text-light-on-surface-muted dark:text-dark-on-surface-muted hover:border-[#7C3AED]'
                           }`}
                         >
                           {r.label}
@@ -333,7 +333,7 @@ export const AuthPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-10 w-full rounded-lg bg-light-cta-dark dark:bg-dark-cta-dark text-light-on-cta-dark dark:text-dark-on-cta-dark inline-flex items-center justify-center text-[14px] font-medium hover:opacity-90 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
+                  className="h-10 w-full rounded-xl gloss-violet text-white inline-flex items-center justify-center text-[14px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-60"
                 >
                   {isSubmitting
                     ? 'Signing in...'

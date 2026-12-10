@@ -136,7 +136,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('submit-complaint')}
-                className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#09070F] dark:bg-white text-white dark:text-[#09070F] text-[12px] font-medium hover:opacity-90 transition-opacity whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full gloss-violet text-white text-[12px] font-semibold transition-all duration-150 ease-out active:scale-[0.98] whitespace-nowrap"
               >
                 <span>Report</span>
                 <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -158,7 +158,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-4 flex flex-col justify-end items-start">
             <aside
               id="anonymity"
-              className="w-full sm:w-[250px] min-h-[380px] rounded-none bg-[#7C3AED] text-white p-6 flex flex-col justify-between"
+              className="w-full sm:w-[256px] min-h-[380px] rounded-2xl gloss-violet text-white p-6 flex flex-col justify-between"
             >
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
@@ -187,27 +187,50 @@ export const LandingPage: React.FC = () => {
             </aside>
           </div>
 
-          {/* Right-Side Stacked 4-Line Display Headline + Hero Circular Arrow Action */}
-          <div className="lg:col-span-8 flex flex-col items-end text-right gap-8 pb-3">
+          {/* Right-Side Stacked 4-Line Display Headline + Hero Pulse & Action */}
+          <div className="lg:col-span-8 flex flex-col items-end text-right gap-6 pb-3">
+            {/* Compact Floating Glass Campus Pulse Widget */}
+            <div className="glass-panel glass-card-interactive rounded-2xl px-4 py-3 flex flex-wrap items-center gap-4 text-left">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
+                  Campus Pulse
+                </span>
+              </div>
+              <span className="h-4 w-px bg-[#E4E2EC] dark:bg-white/10" />
+              <div className="flex items-center gap-3 text-[12px]">
+                <span className="tabular-nums font-bold text-[#09070F] dark:text-white">
+                  7-Stage Verification
+                </span>
+                <span className="text-[#524F63] dark:text-[#9A96AD]">•</span>
+                <span className="tabular-nums font-semibold text-[#7C3AED]">
+                  100% Identity Protected
+                </span>
+              </div>
+            </div>
+
             <h1 className="font-display font-extrabold text-[44px] sm:text-[64px] md:text-[84px] leading-[0.98] tracking-[-0.04em] text-[#09070F] dark:text-white">
               <span className="block">Your</span>
               <span className="block">Campus.</span>
-              <span className="block">Your Voice.</span>
+              <span className="block text-[#7C3AED]">Your Voice.</span>
               <span className="block">Real Change.</span>
             </h1>
 
-            <div className="flex flex-wrap items-center justify-end gap-4">
+            <div className="flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => navigate('submit-complaint')}
-                className="inline-flex items-center gap-3 group focus:outline-none"
+                className="inline-flex items-center gap-2.5 h-11 px-6 rounded-full gloss-violet text-white text-[13px] font-semibold group transition-all duration-150 ease-out active:scale-[0.98]"
               >
-                <span className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#09070F] dark:bg-white text-white dark:text-[#09070F] transition-transform duration-150 group-hover:translate-x-0.5">
-                  <ArrowRight className="w-5 h-5" strokeWidth={1.5} />
-                </span>
-                <span className="text-[14px] font-semibold text-[#09070F] dark:text-white">
-                  Raise a Complaint →
-                </span>
+                <span>Raise a Complaint</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('auth')}
+                className="inline-flex items-center gap-2 h-11 px-5 rounded-full glass-panel text-[13px] font-semibold text-[#09070F] dark:text-white hover:border-[#7C3AED] transition-colors"
+              >
+                <span>Access Portal</span>
               </button>
             </div>
           </div>
@@ -345,7 +368,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('auth')}
-                className="h-10 px-5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-medium transition-colors"
+                className="h-10 px-5 rounded-full gloss-violet text-white text-[13px] font-semibold transition-all duration-150 ease-out active:scale-[0.98]"
               >
                 Log In / Sign Up →
               </button>

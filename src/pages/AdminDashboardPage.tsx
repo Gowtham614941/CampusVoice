@@ -153,7 +153,7 @@ export const AdminDashboardPage: React.FC = () => {
       pageTitle="Campus Overview."
       rightSubtext="Campus-wide grievance metrics, category volume, and resolution trends."
     >
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-7">
         {/* Governance Export & Overdue Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <button
@@ -196,7 +196,7 @@ export const AdminDashboardPage: React.FC = () => {
           aria-label="Executive KPIs"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
-          <div className="glass-panel rounded-xl p-6 flex flex-col justify-between gap-2">
+          <div className="glass-panel glass-card-interactive rounded-xl p-6 flex flex-col justify-between gap-2">
             <span className="font-ui text-[11px] uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
               Total Tickets
             </span>
@@ -208,7 +208,7 @@ export const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="glass-panel rounded-xl p-6 flex flex-col justify-between gap-2">
+          <div className="glass-panel glass-card-interactive rounded-xl p-6 flex flex-col justify-between gap-2">
             <span className="font-ui text-[11px] uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
               Active Backlog
             </span>
@@ -220,7 +220,7 @@ export const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="glass-panel rounded-xl p-6 flex flex-col justify-between gap-2">
+          <div className="glass-panel glass-card-interactive rounded-xl p-6 flex flex-col justify-between gap-2">
             <span className="font-ui text-[11px] uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
               Avg. Resolution Time
             </span>
@@ -234,7 +234,7 @@ export const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="glass-panel rounded-xl p-6 flex flex-col justify-between gap-2">
+          <div className="glass-panel glass-card-interactive rounded-xl p-6 flex flex-col justify-between gap-2">
             <span className="font-ui text-[11px] uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD]">
               Resolution Rate
             </span>
@@ -263,7 +263,7 @@ export const AdminDashboardPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {categoryData.map((cat) => {
                 const widthPct = Math.round((cat.count / maxCategoryCount) * 100);
                 return (
@@ -278,7 +278,7 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                     <div className="h-2 w-full rounded-full bg-[#09070F]/[0.06] dark:bg-white/[0.08] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#7C3AED] transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[#7C3AED] via-[#6366F1] to-[#38BDF8] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-300"
                         style={{ width: `${cat.count === 0 ? 0 : Math.max(widthPct, 4)}%` }}
                       />
                     </div>
@@ -289,7 +289,7 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* Right: Lifecycle Status Split Donut */}
-          <div className="lg:col-span-5 glass-panel rounded-xl p-6 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 glass-panel glass-card-interactive rounded-xl p-6 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between border-b border-[#E4E2EC] dark:border-[#262236] pb-3">
               <h2 className="font-display text-[17px] font-bold tracking-[-0.03em]">
                 Lifecycle Status Split
@@ -299,42 +299,62 @@ export const AdminDashboardPage: React.FC = () => {
               </span>
             </div>
 
-            <div className="h-[220px] w-full">
+            <div className="relative h-[220px] w-full">
               {nonZeroStatusData.length === 0 ? (
                 <div className="h-full flex items-center justify-center text-[13px] text-[#524F63] dark:text-[#9A96AD]">
                   No tickets recorded yet.
                 </div>
               ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={nonZeroStatusData}
-                      dataKey="value"
-                      nameKey="name"
-                      innerRadius={58}
-                      outerRadius={86}
-                      paddingAngle={3}
-                      stroke="none"
-                    >
-                      {nonZeroStatusData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#13111C',
-                        border: '1px solid rgba(255,255,255,0.12)',
-                        borderRadius: '10px',
-                        color: '#FFFFFF',
-                        fontSize: '12px',
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+                <>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span className="font-display tabular-nums text-[28px] font-bold leading-none text-[#09070F] dark:text-white">
+                      {animTotal}
+                    </span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#524F63] dark:text-[#9A96AD] mt-1">
+                      Total
+                    </span>
+                  </div>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={nonZeroStatusData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={58}
+                        outerRadius={86}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {nonZeroStatusData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const item = payload[0];
+                          const val = Number(item.value || 0);
+                          const pct =
+                            totalCount > 0 ? Math.round((val / totalCount) * 100) : 0;
+                          return (
+                            <div className="glass-overlay rounded-xl px-3 py-2 text-[12px] space-y-0.5">
+                              <p className="font-semibold text-[#09070F] dark:text-white">
+                                {item.name}
+                              </p>
+                              <p className="tabular-nums text-[#524F63] dark:text-[#9A96AD]">
+                                {val} tickets ({pct}%)
+                              </p>
+                            </div>
+                          );
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#E4E2EC] dark:border-[#262236]">
+            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#E4E2EC] dark:border-[#262236]">
               {statusGroups.map((s) => {
                 const pct = totalCount > 0 ? Math.round((s.value / totalCount) * 100) : 0;
                 return (
@@ -405,7 +425,7 @@ export const AdminDashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('complaint-management')}
-                className="group h-9 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
+                className="group h-9 px-4 rounded-xl gloss-violet text-white text-[12px] font-semibold inline-flex items-center gap-1.5 transition-all duration-150 ease-out active:scale-[0.98]"
               >
                 <span>Open Complaint Queue</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

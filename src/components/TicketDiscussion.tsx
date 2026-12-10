@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Send, Paperclip, Loader2, X, MessageSquare } from 'lucide-react';
 import { useCampusVoice, ComplaintComment } from '../context/CampusVoiceContext';
+import { EvidenceLightbox } from './EvidenceLightbox';
 
 interface TicketDiscussionProps {
   complaintId: string;
@@ -26,6 +27,7 @@ export const TicketDiscussion: React.FC<TicketDiscussionProps> = ({
   );
   const [isSending, setIsSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -123,11 +125,17 @@ export const TicketDiscussion: React.FC<TicketDiscussionProps> = ({
                   {c.message}
                 </p>
                 {c.attachmentUrl && (
-                  <img
-                    src={c.attachmentUrl}
-                    alt="Comment attachment"
-                    className="w-full max-h-36 object-cover rounded-lg border border-[#E4E2EC] dark:border-[#262236]"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxSrc(c.attachmentUrl || null)}
+                    className="w-full overflow-hidden rounded-lg border border-[#E4E2EC] dark:border-[#262236]"
+                  >
+                    <img
+                      src={c.attachmentUrl}
+                      alt="Comment attachment"
+                      className="w-full max-h-36 object-cover hover:scale-[1.02] transition-transform duration-200"
+                    />
+                  </button>
                 )}
               </div>
             );
@@ -179,7 +187,7 @@ export const TicketDiscussion: React.FC<TicketDiscussionProps> = ({
         <button
           type="submit"
           disabled={isSending || !message.trim()}
-          className="h-10 px-4 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
+          className="h-10 px-4 rounded-xl gloss-violet text-white text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 transition-all duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
         >
           {isSending ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -189,6 +197,12 @@ export const TicketDiscussion: React.FC<TicketDiscussionProps> = ({
           <span>Send</span>
         </button>
       </form>
+
+      <EvidenceLightbox
+        src={lightboxSrc}
+        title={`Attachment · ${ticketId}`}
+        onClose={() => setLightboxSrc(null)}
+      />
     </div>
   );
 };
