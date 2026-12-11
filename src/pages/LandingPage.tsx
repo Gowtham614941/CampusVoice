@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useCampusVoice } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from '../components/CampusVoiceLogo';
+import { NavbarSnowOverlay } from '../components/NavbarSnowOverlay.jsx';
 import { COMPLAINT_CATEGORIES } from '../services/campusVoiceApi.js';
 
 export const LandingPage: React.FC = () => {
@@ -65,8 +66,9 @@ export const LandingPage: React.FC = () => {
           <div className="w-full lg:w-auto flex flex-nowrap items-center justify-center gap-3">
             <nav
               aria-label="Primary navigation"
-              className="w-auto flex items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
+              className="relative w-auto flex items-center justify-between gap-3 md:gap-7 px-5 py-2.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
             >
+              <NavbarSnowOverlay />
               <div className="flex items-center gap-4">
                 <button
                   type="button"

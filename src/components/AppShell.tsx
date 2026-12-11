@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useCampusVoice, PageRoute } from '../context/CampusVoiceContext';
 import { CampusVoiceLogo } from './CampusVoiceLogo';
+import { NavbarSnowOverlay } from './NavbarSnowOverlay.jsx';
 
 interface AppShellProps {
   pageTitle?: string;
@@ -279,9 +280,10 @@ export const AppShell: React.FC<AppShellProps> = ({
 
           {/* Center: Top Navigation Links (Liquid Glass Capsule) */}
           <nav
-            className="hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
+            className="relative hidden lg:flex items-center gap-1 p-1.5 rounded-full bg-[#09070F]/[0.05] dark:bg-white/[0.06] backdrop-blur-2xl backdrop-saturate-[190%] border border-[#09070F]/[0.08] dark:border-white/[0.12] shadow-[0_8px_28px_-6px_rgba(9,7,15,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_10px_32px_-6px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
             aria-label="Primary Top Navigation"
           >
+            <NavbarSnowOverlay />
             {!isAdminOrCoord
               ? studentNavItems.map((item) => {
                   const Icon = item.icon;
